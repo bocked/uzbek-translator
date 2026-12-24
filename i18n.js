@@ -400,6 +400,146 @@
         'file.ready': [
             "Tayyor: {n} ta fayl", "Tayyor: {n} ta fayl", "Тайёр: {n} та файл",
             "Готово файлов: {n}", "Ready: {n} file(s)"
+        ],
+
+        /* --- yangi imkoniyatlar (matn asboblari / tema / tarix) ------------ */
+        'btn.themeDark': [
+            "Tungi rejim", "Tungi rejim", "Тунги режим", "Тёмная тема", "Dark mode"
+        ],
+        'btn.themeLight': [
+            "Kunduzgi rejim", "Kunduzgi rejim", "Кундузги режим",
+            "Светлая тема", "Light mode"
+        ],
+        'btn.history': [
+            "Tarix", "Tarih", "Тарих", "История", "History"
+        ],
+        'tools.aria': [
+            "Matnni tozalash", "Matnni tozalaş", "Матнни тозалаш",
+            "Очистка текста", "Text cleanup"
+        ],
+        'opt.apos': [
+            "Apostroflarni to'g'rilash", "Apostroflarni töğrilaş",
+            "Апострофларни тўғрилаш", "Исправить апострофы", "Normalise apostrophes"
+        ],
+        'opt.spaces': [
+            "Bo'shliqlarni tozalash", "Boşliqlarni tozalaş",
+            "Бўшлиқларни тозалаш", "Убрать лишние пробелы", "Clean up whitespace"
+        ],
+        'btn.paste': [
+            "Joylashtirish", "Joylaştirish", "Жойлаштириш", "Вставить", "Paste"
+        ],
+        'btn.diff': [
+            "Farq", "Farq", "Фарқ", "Различия", "Diff"
+        ],
+        'btn.txt': [
+            ".txt yuklab olish", ".txt yuklab oliş", ".txt юклаб олиш",
+            "Скачать .txt", "Download .txt"
+        ],
+        'font.aria': [
+            "Shrift o'lchami", "Şrift ölçemi", "Шрифт ўлчами",
+            "Размер шрифта", "Font size"
+        ],
+        'font.down': [
+            "Shriftni kichraytirish (A−)", "Şriftni kiçraytiriş (A−)",
+            "Шрифтни кичирайтриш (A−)", "Уменьшить шрифт (A−)", "Decrease font size (A−)"
+        ],
+        'font.up': [
+            "Shriftni kattalashtirish (A+)", "Şriftni kattalaştiriş (A+)",
+            "Шрифтни катталаштириш (A+)", "Увеличить шрифт (A+)", "Increase font size (A+)"
+        ],
+        'diff.aria': [
+            "O'zgargan joylar", "Özgargan joylar", "Ўзгарган жойлар",
+            "Изменения", "Changed parts"
+        ],
+        'tip.paste': [
+            "Joylashtirish (Ctrl+Shift+V)", "Joylaştirish (Ctrl+Shift+V)",
+            "Жойлаштириш (Ctrl+Shift+V)", "Вставить (Ctrl+Shift+V)", "Paste (Ctrl+Shift+V)"
+        ],
+        'tip.copy': [
+            "Nusxa olish (Ctrl+Shift+C)", "Nusxa oliş (Ctrl+Shift+C)",
+            "Нусха олиш (Ctrl+Shift+C)", "Копировать (Ctrl+Shift+C)", "Copy (Ctrl+Shift+C)"
+        ],
+        'tip.txt': [
+            "Natijani .txt fayl sifatida yuklab olish",
+            "Natijani .txt fayl sifatida yuklab oliş",
+            "Натижани .txt файл сифатида юклаб олиш",
+            "Скачать результат как .txt",
+            "Download the result as a .txt file"
+        ],
+        'tip.swap': [
+            "Natijani manba maydoniga ko'chirish",
+            "Natijani manba maydoniga köçirish",
+            "Натижани манба майдонига кўчириш",
+            "Перенести результат в поле источника",
+            "Move the result into the source field"
+        ],
+        'tip.clear': [
+            "Matnni tozalash (Esc)", "Matnni tozalaş (Esc)",
+            "Матнни тозалаш (Esc)", "Очистить текст (Esc)", "Clear text (Esc)"
+        ],
+        'tip.diff': [
+            "O'zgargan harflarni ajratib ko'rsatish",
+            "Özgargan harflarni ayırıp körsatiş",
+            "Ўзгарган ҳарфларни ажратиб кўрсатиш",
+            "Подсветить изменённые буквы",
+            "Highlight changed letters"
+        ],
+        'tip.download': [
+            "Alifboni tanlab yuklab olish", "Alifboni tanlap yuklab oliş",
+            "Алифбони танлаб юклаб олиш", "Выбрать алфавит и скачать",
+            "Choose alphabet and download"
+        ],
+        'tip.zip': [
+            "ZIP uchun alifboni tanlash", "ZIP üçün alifboni tanlaş",
+            "ZIP учун алифбони танлаш", "Выбрать алфавит для ZIP",
+            "Choose alphabet for ZIP"
+        ],
+        'hist.title': [
+            "Konvertatsiya tarixi", "Konvertatsiya tarihi",
+            "Конвертация тарихи", "История конвертаций", "Conversion history"
+        ],
+        'hist.close': [
+            "Yopish", "Yopiş", "Ёпиш", "Закрыть", "Close"
+        ],
+        'hist.clear': [
+            "Tarixni tozalash", "Tarihni tozalaş", "Тарихни тозалаш",
+            "Очистить историю", "Clear history"
+        ],
+        'hist.empty': [
+            "Hali konvertatsiya yo'q", "Hali konvertatsiya yo'q",
+            "Ҳали конвертация йўқ", "Пока нет конвертаций", "No conversions yet"
+        ],
+        'hist.restore': [
+            "Manbaga", "Manbaga", "Манбага", "В источник", "Restore"
+        ],
+        'hist.kind.copy': [
+            "Matn", "Matn", "Матн", "Текст", "Text"
+        ],
+        'hist.kind.txt': [
+            ".txt fayl", ".txt fayl", ".txt файл", ".txt файл", ".txt file"
+        ],
+        'hist.kind.file': [
+            "Fayl", "Fayl", "Файл", "Файл", "File"
+        ],
+        'hist.kind.zip': [
+            "ZIP arxiv", "ZIP arhiv", "ZIP архив", "ZIP-архив", "ZIP archive"
+        ],
+        'toast.pasted': [
+            "Matn joylashtirildi", "Matn joylaştirildi", "Матн жойлаштирилди",
+            "Текст вставлен", "Text pasted"
+        ],
+        'toast.pasteHint': [
+            "Ctrl+V bilan joylashtiring", "Ctrl+V bilan joylaştiring",
+            "Ctrl+V билан жойлаштиринг", "Вставьте через Ctrl+V", "Paste with Ctrl+V"
+        ],
+        'toast.histCleared': [
+            "Tarix tozalandi", "Tarih tozalandi", "Тарих тозаланди",
+            "История очищена", "History cleared"
+        ],
+        'toast.restored': [
+            "Matn manbaga qaytarildi", "Matn manbaga qaytarildi",
+            "Матн манбага қайтарилди", "Текст перенесён в источник",
+            "Text restored to source"
         ]
     };
 

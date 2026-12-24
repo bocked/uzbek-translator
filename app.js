@@ -16,25 +16,132 @@
     };
     var TARGETS = ['kirill', 'eski', 'yangi'];
 
-    var state = { mode: 'lotin', keepLinks: true };
+    var KEY = {
+        theme: 'yerlikoglon:theme:v1',
+        font: 'yerlikoglon:font:v1',
+        text: 'yerlikoglon:textopts:v1',
+        hist: 'yerlikoglon:history:v1'
+    };
+    var FONT_MIN = 12, FONT_MAX = 24, FONT_STEP = 1.5;
+
+    function storeGet(key, fallback) {
+        try {
+            var raw = window.localStorage.getItem(key);
+            return raw === null ? fallback : JSON.parse(raw);
+        } catch (e) { return fallback; }
+    }
+    function storeSet(key, value) {
+        try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ }
+    }
+
+    var textOpts = storeGet(KEY.text, { apos: false, spaces: false }) || {};
+    var savedFont = Number(storeGet(KEY.font, 15.5));
+    var state = {
+        mode: 'lotin',
+        keepLinks: true,
+        aposFix: !!textOpts.apos,
+        spacesFix: !!textOpts.spaces,
+        theme: storeGet(KEY.theme, 'light') === 'dark' ? 'dark' : 'light',
+        font: (isFinite(savedFont) && savedFont >= FONT_MIN && savedFont <= FONT_MAX) ? savedFont : 15.5,
+        diff: false
+    };
     var fileItems = [];
     var pending = 0;
     var zipTarget = 'yangi';
     var menuSeq = 0;
     var toastTimer = null;
+    var syncLock = false;
+
+    /* ------------------------------------------------------- matn tozalash */
+    var APOS_ALL = /['\u2018\u2019\u02BB\u02BC\u0060\u00B4\u2032]/g;
+    var APOS_STD = '\u02BC';
+
+    function cleanText(s) {
+        if (state.aposFix) s = s.replace(APOS_ALL, APOS_STD);
+        if (state.spacesFix) {
+            s = s.replace(/\r\n?/g, '\n')
+                .replace(/[ \t\u00A0]+/g, ' ')
+                .replace(/ *\n */g, '\n')
+                .replace(/\n{3,}/g, '\n\n')
+                .replace(/^\n+|\n+$/g, '');
+        }
+        return s;
+    }
+
+    /* ---------------------------------------------------------- diff (farq) */
+    var LINK_RE = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
+    function escHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function buildDiff(source, out, mode, keepLinks) {
+        var changed = new Array(out.length).fill(false);
+        var segs = [];
+        var last = 0, m;
+
+        if (!keepLinks) {
+            segs.push({ text: source, protect: false });
+        } else {
+            LINK_RE.lastIndex = 0;
+            while ((m = LINK_RE.exec(source)) !== null) {
+                if (m.index > last) segs.push({ text: source.slice(last, m.index), protect: false });
+                segs.push({ text: m[0], protect: true });
+                last = m.index + m[0].length;
+            }
+            if (last < source.length) segs.push({ text: source.slice(last), protect: false });
+        }
+
+        var pos = 0;
+        for (var s = 0; s < segs.length; s++) {
+            var seg = segs[s];
+            if (seg.protect) { pos += seg.text.length; continue; }
+            var res = AlifboCore.convertWithMap(seg.text, mode);
+            if (pos + res.out.length > out.length) return escHtml(out);
+            for (var k = 0; k < res.out.length; k++) {
+                var si = res.map[k];
+                if (si === undefined || si < 0 || si >= seg.text.length ||
+                    seg.text.charAt(si) !== res.out.charAt(k)) {
+                    changed[pos + k] = true;
+                }
+            }
+            pos += res.out.length;
+        }
+        if (pos !== out.length) return escHtml(out);
+
+        var html = '';
+        var i = 0;
+        while (i < out.length) {
+            if (changed[i]) {
+                var j = i;
+                while (j < out.length && changed[j]) j++;
+                html += '<mark class="diff-hl">' + escHtml(out.slice(i, j)) + '</mark>';
+                i = j;
+            } else {
+                var k2 = i;
+                while (k2 < out.length && !changed[k2]) k2++;
+                html += escHtml(out.slice(i, k2));
+                i = k2;
+            }
+        }
+        return html + (out.slice(-1) === '\n' ? ' ' : '');
+    }
 
     /* ---------------------------------------------------------------- matn */
     function refresh() {
         var src = $('src');
         var dst = $('dst');
-        var out = AlifboCore.convertTextSafe(src.value, state.mode, {
+        var source = cleanText(src.value);
+        var out = AlifboCore.convertTextSafe(source, state.mode, {
             keepLinks: state.keepLinks
         });
 
         dst.value = out;
+        if (state.diff) {
+            $('diffView').innerHTML = buildDiff(source, out, state.mode, state.keepLinks);
+        }
 
-        var words = src.value.trim() ? src.value.trim().split(/\s+/).length : 0;
-        var changed = out !== src.value;
+        var words = source.trim() ? source.trim().split(/\s+/).length : 0;
+        var changed = out !== source;
 
         $('stats').innerHTML =
             '<b>' + out.length + '</b> ' + t('unit.char') + ' · <b>' + words + '</b> ' + t('unit.word') + ' · ' +
@@ -89,6 +196,98 @@
 
     var DOWN_ICON = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 18v.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V18"/></svg>';
     var CARET_ICON = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    var MOON_ICON = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>';
+    var SUN_ICON = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+
+    /* ------------------------------------------------------------- tarix */
+    function historyList() {
+        var raw = storeGet(KEY.hist, []);
+        return Array.isArray(raw) ? raw.slice(0, 10) : [];
+    }
+
+    function recordHistory(entry) {
+        var list = historyList();
+        list.unshift({
+            kind: entry.kind,
+            label: entry.label,
+            to: entry.to || '',
+            chars: entry.chars || 0,
+            text: entry.text || '',
+            ts: Date.now()
+        });
+        storeSet(KEY.hist, list.slice(0, 10));
+        renderHistory();
+    }
+
+    function renderHistory() {
+        var box = $('histList');
+        box.innerHTML = '';
+        var list = historyList();
+        if (!list.length) {
+            var empty = document.createElement('div');
+            empty.className = 'hist-empty';
+            empty.textContent = t('hist.empty');
+            box.appendChild(empty);
+            return;
+        }
+        var locale = (window.I18N && window.I18N.meta && window.I18N.meta[window.I18N.current].lang) || 'uz';
+        var today = new Date().toDateString();
+
+        list.forEach(function (e) {
+            var item = document.createElement('div');
+            item.className = 'hist-item';
+
+            var body = document.createElement('div');
+            body.className = 'hist-body';
+
+            var top = document.createElement('div');
+            top.className = 'hist-top';
+            var kind = document.createElement('span');
+            kind.className = 'hist-kind';
+            kind.textContent = t('hist.kind.' + e.kind);
+            var time = document.createElement('span');
+            time.className = 'hist-time';
+            var d = new Date(e.ts);
+            time.textContent = d.toDateString() === today
+                ? d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+                : d.toLocaleDateString(locale, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            top.appendChild(kind);
+            top.appendChild(time);
+
+            var label = document.createElement('div');
+            label.className = 'hist-label';
+            label.textContent = e.label;
+            label.title = e.label;
+
+            var meta = document.createElement('div');
+            meta.className = 'hist-meta';
+            meta.textContent = (e.to ? alpha(e.to) : '') + (e.chars ? ' · ' + e.chars + ' ' + t('unit.char') : '');
+
+            body.appendChild(top);
+            body.appendChild(label);
+            body.appendChild(meta);
+            item.appendChild(body);
+
+            if (e.text) {
+                var restore = document.createElement('button');
+                restore.type = 'button';
+                restore.className = 'mini-btn';
+                restore.textContent = t('hist.restore');
+                restore.title = t('hist.restore');
+                restore.addEventListener('click', function () {
+                    $('src').value = e.text;
+                    closeAllMenus();
+                    $('histModal').close();
+                    switchView('matn');
+                    refresh();
+                    $('src').focus();
+                    toast(t('toast.restored'));
+                });
+                item.appendChild(restore);
+            }
+            box.appendChild(item);
+        });
+    }
 
     /* --------------------------------------------------- menyu (disclosure) */
     function menuTriggers(menu) {
@@ -249,6 +448,7 @@
         btn.type = 'button';
         btn.className = 'btn sm';
         btn.innerHTML = DOWN_ICON + ' ' + t('dl.btn');
+        btn.title = t('tip.download');
         btn.setAttribute('aria-haspopup', 'true');
         btn.setAttribute('aria-expanded', 'false');
         btn.setAttribute('aria-controls', menuId);
@@ -261,6 +461,7 @@
         caret.setAttribute('aria-expanded', 'false');
         caret.setAttribute('aria-controls', menuId);
         caret.setAttribute('aria-label', t('dl.caret'));
+        caret.title = t('dl.caret');
         caret.innerHTML = CARET_ICON;
 
         var menu = document.createElement('div');
@@ -307,6 +508,7 @@
                 renderRow(item, v);
                 download(v.blob, v.outName);
                 toast(t('toast.download', { name: v.outName }));
+                recordHistory({ kind: 'file', label: v.outName, to: item.chosen });
             })
             .catch(function (e) {
                 toast(t('toast.fail', { msg: e && e.message ? e.message : e }));
@@ -335,7 +537,9 @@
 
     /* Til o'zgarganda allaqachon yaratilgan matnlar ham yangilanadi. */
     function applyLanguage() {
+        applyTheme();
         refresh();
+        renderHistory();
         updateFileFoot();
 
         fileItems.forEach(function (item) {
@@ -350,7 +554,9 @@
             if (!item.dl) return;
             item.dl.group.setAttribute('aria-label', t('dl.group'));
             item.dl.btn.innerHTML = DOWN_ICON + ' ' + t('dl.btn');
+            item.dl.btn.title = t('tip.download');
             item.dl.caret.setAttribute('aria-label', t('dl.caret'));
+            item.dl.caret.title = t('dl.caret');
             item.dl.menu.setAttribute('aria-label', t('dl.menu'));
             TARGETS.forEach(function (to) {
                 item.dl.options[to].textContent = t('alphaOption.' + to);
@@ -363,6 +569,53 @@
         Array.prototype.forEach.call($('zipMenu').querySelectorAll('button[data-to]'), function (b) {
             b.textContent = t('alphaOption.' + b.getAttribute('data-to'));
         });
+    }
+
+    function switchView(view) {
+        var tabs = document.querySelectorAll('.tabs button');
+        Array.prototype.forEach.call(tabs, function (x) {
+            var active = x.getAttribute('data-view') === view;
+            x.classList.toggle('active', active);
+            x.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('.view'), function (v) {
+            v.classList.toggle('active', v.id === 'view-' + view);
+        });
+        syncSetupState();
+        closeAllMenus();
+    }
+
+    /* ------------------------------------------------------- tema / shrift */
+    function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        var key = state.theme === 'dark' ? 'btn.themeLight' : 'btn.themeDark';
+        var btn = $('themeBtn');
+        btn.setAttribute('aria-pressed', state.theme === 'dark' ? 'true' : 'false');
+        btn.setAttribute('aria-label', t(key));
+        btn.setAttribute('title', t(key));
+        $('themeIcon').innerHTML = state.theme === 'dark' ? SUN_ICON : MOON_ICON;
+    }
+
+    function applyFont() {
+        document.documentElement.style.setProperty('--editor-font', state.font + 'px');
+        Array.prototype.forEach.call(document.querySelectorAll('.font-down'), function (b) {
+            b.disabled = state.font <= FONT_MIN;
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('.font-up'), function (b) {
+            b.disabled = state.font >= FONT_MAX;
+        });
+    }
+
+    function setDiff(on, focus) {
+        state.diff = on;
+        var btn = $('diffBtn');
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.classList.toggle('active', on);
+        document.querySelector('.diff-wrap').classList.toggle('diff-on', on);
+        $('diffView').hidden = !on;
+        $('diffView').setAttribute('aria-hidden', on ? 'false' : 'true');
+        if (on) refresh();
+        else if (focus) $('dst').focus();
     }
 
     /* Yo'nalish faqat matn uchun: Fayl ko'rinishida yoki fayl yuklanganida
@@ -487,6 +740,7 @@
                 var buf = await ZipLite.zipWrite(entries);
                 download(new Blob([buf], { type: 'application/zip' }), ZIP_NAME[to]);
                 toast(t('toast.zipReady', { name: alpha(to) }));
+                recordHistory({ kind: 'zip', label: ZIP_NAME[to], to: to });
             })
             .catch(function (e) {
                 toast(t('toast.zipFail', { msg: e && e.message ? e.message : e }));
@@ -496,6 +750,70 @@
                 caret.disabled = false;
                 updateFileFoot();
             });
+    }
+
+    /* ------------------------------------------ matn asboblari / tezkorlar */
+    function copyResult() {
+        var text = $('dst').value;
+        if (!text) { toast(t('toast.copyEmpty')); return; }
+
+        function done() {
+            toast(t('toast.copied'));
+            recordHistory({ kind: 'copy', label: text.slice(0, 90).replace(/\s+/g, ' '),
+                to: state.mode === 'orqaga' ? 'eski' : 'yangi', chars: text.length, text: text });
+        }
+        function fallback() {
+            var tmp = document.createElement('textarea');
+            tmp.value = text;
+            tmp.setAttribute('readonly', '');
+            tmp.style.cssText = 'position:fixed;left:-9999px;top:0';
+            document.body.appendChild(tmp);
+            tmp.select();
+            try { document.execCommand('copy'); done(); }
+            catch (e) { toast(t('toast.copyFail')); }
+            document.body.removeChild(tmp);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(fallback);
+        } else {
+            fallback();
+        }
+    }
+
+    function clearText() {
+        $('src').value = '';
+        refresh();
+        $('src').focus();
+    }
+
+    function doPaste() {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+            $('src').focus();
+            toast(t('toast.pasteHint'));
+            return;
+        }
+        navigator.clipboard.readText().then(function (text) {
+            if (!text) { toast(t('toast.copyEmpty')); return; }
+            var ta = $('src');
+            ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end');
+            ta.focus();
+            refresh();
+            toast(t('toast.pasted'));
+        }).catch(function () {
+            $('src').focus();
+            toast(t('toast.pasteHint'));
+        });
+    }
+
+    function downloadTxt() {
+        var text = $('dst').value;
+        if (!text) { toast(t('toast.copyEmpty')); return; }
+        var to = state.mode === 'orqaga' ? 'eski' : 'yangi';
+        var name = (to === 'eski' ? 'eski-lotin' : 'yangi-alifbo') + '-matn.txt';
+        download(new Blob(['\uFEFF' + text], { type: 'text/plain;charset=utf-8' }), name);
+        toast(t('toast.download', { name: name }));
+        recordHistory({ kind: 'txt', label: name, to: to, chars: text.length, text: text });
     }
 
     /* --------------------------------------------------------------- init */
@@ -518,22 +836,73 @@
             refresh();
         });
 
-        $('copyBtn').addEventListener('click', function () {
-            var text = $('dst').value;
-            if (!text) { toast(t('toast.copyEmpty')); return; }
+        $('optApos').checked = state.aposFix;
+        $('optSpaces').checked = state.spacesFix;
+        $('optApos').addEventListener('change', function () {
+            state.aposFix = this.checked;
+            storeSet(KEY.text, { apos: state.aposFix, spaces: state.spacesFix });
+            refresh();
+        });
+        $('optSpaces').addEventListener('change', function () {
+            state.spacesFix = this.checked;
+            storeSet(KEY.text, { apos: state.aposFix, spaces: state.spacesFix });
+            refresh();
+        });
 
-            function done() { toast(t('toast.copied')); }
-            function fallback() {
-                $('dst').select();
-                try { document.execCommand('copy'); done(); }
-                catch (e) { toast(t('toast.copyFail')); }
-            }
+        $('pasteBtn').addEventListener('click', doPaste);
+        $('copyBtn').addEventListener('click', copyResult);
+        $('txtBtn').addEventListener('click', downloadTxt);
 
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(done).catch(fallback);
-            } else {
-                fallback();
-            }
+        $('diffBtn').addEventListener('click', function () { setDiff(!state.diff, true); });
+
+        $('dst').addEventListener('scroll', function () {
+            if (syncLock) return;
+            syncLock = true;
+            $('diffView').scrollTop = this.scrollTop;
+            $('diffView').scrollLeft = this.scrollLeft;
+            syncLock = false;
+        });
+        $('diffView').addEventListener('scroll', function () {
+            if (syncLock) return;
+            syncLock = true;
+            $('dst').scrollTop = this.scrollTop;
+            $('dst').scrollLeft = this.scrollLeft;
+            syncLock = false;
+        });
+
+        Array.prototype.forEach.call(document.querySelectorAll('.font-down'), function (b) {
+            b.addEventListener('click', function () {
+                state.font = Math.max(FONT_MIN, state.font - FONT_STEP);
+                storeSet(KEY.font, state.font);
+                applyFont();
+            });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('.font-up'), function (b) {
+            b.addEventListener('click', function () {
+                state.font = Math.min(FONT_MAX, state.font + FONT_STEP);
+                storeSet(KEY.font, state.font);
+                applyFont();
+            });
+        });
+
+        $('themeBtn').addEventListener('click', function () {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            storeSet(KEY.theme, state.theme);
+            applyTheme();
+        });
+
+        $('historyBtn').addEventListener('click', function () {
+            renderHistory();
+            $('histModal').showModal();
+        });
+        $('histClose').addEventListener('click', function () { $('histModal').close(); });
+        $('histClear').addEventListener('click', function () {
+            storeSet(KEY.hist, []);
+            renderHistory();
+            toast(t('toast.histCleared'));
+        });
+        $('histModal').addEventListener('click', function (e) {
+            if (e.target === this) this.close();
         });
 
         $('swapBtn').addEventListener('click', function () {
@@ -544,26 +913,11 @@
             toast(t('toast.swapped'));
         });
 
-        $('clearBtn').addEventListener('click', function () {
-            $('src').value = '';
-            refresh();
-            $('src').focus();
-        });
+        $('clearBtn').addEventListener('click', clearText);
 
         /* --- tablar --- */
-        var tabs = document.querySelectorAll('.tabs button');
-        Array.prototype.forEach.call(tabs, function (t) {
-            t.addEventListener('click', function () {
-                Array.prototype.forEach.call(tabs, function (x) {
-                    x.classList.toggle('active', x === t);
-                    x.setAttribute('aria-selected', x === t ? 'true' : 'false');
-                });
-                Array.prototype.forEach.call(document.querySelectorAll('.view'), function (v) {
-                    v.classList.toggle('active', v.id === 'view-' + t.getAttribute('data-view'));
-                });
-                syncSetupState();
-                closeAllMenus();
-            });
+        Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
+            b.addEventListener('click', function () { switchView(b.getAttribute('data-view')); });
         });
 
         /* --- fayllar --- */
@@ -634,13 +988,33 @@
             if (!e.target.closest('.dl-group, .lang')) closeAllMenus();
         });
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') closeAllMenus();
+            var k = (e.key || '').toLowerCase();
+
+            if (e.key === 'Escape') {
+                if ($('histModal').open) return;
+                var hadMenu = !!document.querySelector('.dl-menu:not([hidden])');
+                closeAllMenus();
+                if (hadMenu) return;
+                var active = document.querySelector('.tabs button.active');
+                if ((!active || active.getAttribute('data-view') === 'matn') && $('src').value) {
+                    clearText();
+                }
+                return;
+            }
+
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey) {
+                if (k === 'c') { e.preventDefault(); copyResult(); }
+                else if (k === 'v') { e.preventDefault(); doPaste(); }
+            }
         });
 
         /* brauzer faylni yangi oynada ochib yubormasin */
         window.addEventListener('dragover', function (e) { e.preventDefault(); });
         window.addEventListener('drop', function (e) { e.preventDefault(); });
 
+        applyTheme();
+        applyFont();
+        setDiff(false);
         markCurrent($('zipMenu'), zipTarget);
         updateFileFoot();
         syncSetupState();
