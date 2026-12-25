@@ -540,6 +540,215 @@
             "Matn manbaga qaytarildi", "Matn manbaga qaytarildi",
             "Матн манбага қайтарилди", "Текст перенесён в источник",
             "Text restored to source"
+        ],
+
+        /* --- PDF vositalari ---------------------------------------------- */
+        'meta.pdf.title': [
+            "PDF vositalari — hammasi brauzerda",
+            "PDF vasitalari — hammasi brauzerda",
+            "PDF воситалари — ҳаммаси браузерда",
+            "PDF-инструменты — всё в браузере",
+            "PDF Tools — All in Your Browser"
+        ],
+        'meta.pdf.desc': [
+            "PDF birlashtirish, bo‘lish, siqish, rasmga va Word’ga o‘girish, sahifa raqami, suv belgisi va tahrirlash — 100% brauzerda, fayllar serverga yuborilmaydi.",
+            "PDF birleştirme, böliş, sıkıştırma, rasmga ve Word’ga ögiriş, sahife raqamı, suv belgisi ve tahrir — 100% brauzerda, failliyler serverga yuborilmaydi.",
+            "PDF бирлаштириш, бўлиш, сиқиш, расмга ва Word’га ўгириш, саҳифа рақами, сув белгиси ва таҳрирлаш — 100% браузерда, файллар серверга юборилмайди.",
+            "Объединение, разделение, сжатие, экспорт в изображения и Word, нумерация, водяной знак и редактирование PDF — 100% в браузере, файлы не загружаются на сервер.",
+            "Merge, split, compress, convert to images or Word, add page numbers, watermarks and annotations to PDF — 100% in your browser, files are never uploaded."
+        ],
+        'nav.pdf': [
+            "PDF vositalari", "PDF vasitalari", "PDF воситалари",
+            "PDF-инструменты", "PDF tools"
+        ],
+        'nav.home': [
+            "Alifbo o‘girgich", "Alifbo ögirgüç", "Алифбо ўгирувчи",
+            "Конвертер алфавита", "Alphabet converter"
+        ],
+        'pdf.eyebrow': [
+            "PDF · Vositalar", "PDF · Vasitalar", "PDF · Воситалари",
+            "PDF · Инструменты", "PDF · Tools"
+        ],
+        'pdf.title': [
+            "PDF vositalari", "PDF vasitalari", "PDF воситалари",
+            "PDF-инструменты", "PDF tools"
+        ],
+        'pdf.desc': [
+            "Hujjatlaringizni birlashtiring, bo‘ling, siqing, tahrirlang va boshqa formatlarga o‘tkazing — hammasi bitta sahifada.",
+            "Hüccätleriňizni birleştirip, bölsip, sıqsıp, tahrirlep, başqa formatlara ötkäzing — hamması bir sahifada.",
+            "Ҳужжатларингизни бирлаштиринг, бўлинг, сиқинг, таҳрирланг ва бошқа форматларга ўтказинг — ҳаммаси бир саҳифада.",
+            "Объединяйте, разделяйте, сжимайте, редактируйте и конвертируйте документы — всё на одной странице.",
+            "Merge, split, compress, annotate and convert your documents — all on one page."
+        ],
+        'pdf.trust': [
+            "Fayllaringiz serverga yuklanmaydi — hammasi brauzeringizda xavfsiz bajariladi",
+            "Failliyleriniz serverga yüklenmeydi — hamması brauzeriñizde xavfsiz bajarıladi",
+            "Файлларингиз серверга юкланмайди — ҳаммаси браузерингизда хавфсиз бажарилади",
+            "Ваши файлы не загружаются на сервер — всё безопасно выполняется в браузере",
+            "Your files are never uploaded — everything runs securely in your browser"
+        ],
+        'tool.merge': ["PDF birlashtirish", "PDF birleştirme", "PDF бирлаштириш", "Объединить PDF", "Merge PDF"],
+        'tool.merge.desc': [
+            "Bir nechta PDF’ni tartib bilan bitta faylga qo‘shing",
+            "Bir neçe PDF’ni tertip bilen bir faylga qoşuñ",
+            "Бир неча PDF’ни тартиб билан битта файлга қўшинг",
+            "Соедините несколько PDF в один файл в нужном порядке",
+            "Combine multiple PDFs into one file in your order"
+        ],
+        'tool.split': ["Bo‘lish / ajratish", "Böliş / ayırış", "Бўлиш / ажратиш", "Разделить PDF", "Split PDF"],
+        'tool.split.desc': [
+            "Sahifalarni tanlab bitta PDF yoki alohida PDF’lar (ZIP) oling",
+            "Sahifalarnı seçip bir PDF yaki ayrı PDF’ler (ZIP) alıñ",
+            "Саҳифаларни танлаб битта PDF ёки алоҳида PDF’лар (ZIP) олинг",
+            "Извлеките нужные страницы в один PDF или отдельные файлы (ZIP)",
+            "Extract selected pages as one PDF or separate files (ZIP)"
+        ],
+        'tool.compress': ["PDF siqish", "PDF sıkıştırma", "PDF сиқиш", "Сжать PDF", "Compress PDF"],
+        'tool.compress.desc': [
+            "Sifatni moslashtirib fayl hajmini kamaytiring",
+            "Sıfatnı moslaştırıp fayl hajminı azaltıñ",
+            "Сифатни мослаштириб файл ҳажмини камайтиринг",
+            "Уменьшите размер файла, выбрав нужное качество",
+            "Reduce file size while choosing the quality level"
+        ],
+        'tool.pdf2img': ["PDF → Rasm", "PDF → Rasm", "PDF → Расм", "PDF → Изображение", "PDF → Image"],
+        'tool.pdf2img.desc': [
+            "Sahifalarni JPG yoki PNG qilib yuklab oling",
+            "Sahifalarnı JPG yaki PNG qılıp yüklenip alıñ",
+            "Саҳифаларни JPG ёки PNG қилиб юклаб олинг",
+            "Сохраните страницы как JPG или PNG",
+            "Export pages as JPG or PNG images"
+        ],
+        'tool.img2pdf': ["Rasm → PDF", "Rasm → PDF", "Расм → PDF", "Изображение → PDF", "Image → PDF"],
+        'tool.img2pdf.desc': [
+            "JPG, PNG, WebP rasmlardan PDF yarating",
+            "JPG, PNG, WebP rasmalardan PDF yaratıñ",
+            "JPG, PNG, WebP расмлардан PDF яратинг",
+            "Создайте PDF из JPG, PNG, WebP",
+            "Create a PDF from JPG, PNG or WebP images"
+        ],
+        'tool.rotate': ["Aylantirish / tartib", "Aylandırış / tertip", "Айлантириш / тартиб", "Поворот и порядок", "Rotate & Reorder"],
+        'tool.rotate.desc': [
+            "Sahifalarni 90° burang, o‘chiring va o‘rnini almashtiring",
+            "Sahifalarnı 90° burıp, öçürüp, ornın almastırıñ",
+            "Саҳифаларни 90° буринг, ўчиринг ва ўрнини алмаштиринг",
+            "Поворачивайте на 90°, удаляйте и меняйте страницы местами",
+            "Rotate 90°, remove and reorder pages"
+        ],
+        'tool.edit': ["Tahrirlash / muhr", "Tahrirleme / möhür", "Таҳрирлаш / муҳр", "Редактировать / печать", "Edit / Annotate"],
+        'tool.edit.desc': [
+            "Matn, imzo yoki muhr qo‘ying, kerakli joyni yoping",
+            "Matn, imza yaki möhür qoyıp, kerekli joynı yapıñ",
+            "Матн, имзо ёки муҳр қўйинг, керакли жойни ёпинг",
+            "Добавьте текст, подпись или печать, скройте участок",
+            "Add text, signature or stamp, cover an area"
+        ],
+        'tool.number': ["Raqam va Watermark", "Raqam ve Watermark", "Рақам ва Watermark", "Номера и водяной знак", "Numbers & Watermark"],
+        'tool.number.desc': [
+            "Sahifa raqami va suv belgisini qo‘shing",
+            "Sahife raqamı ve suv belgisini qoşuñ",
+            "Саҳифа рақами ва сув белгисини қўшинг",
+            "Добавьте нумерацию и водяной знак",
+            "Add page numbers and a watermark"
+        ],
+        'tool.docx': ["PDF → Word (Beta)", "PDF → Word (Beta)", "PDF → Word (Beta)", "PDF → Word (Beta)", "PDF → Word (Beta)"],
+        'tool.docx.desc': [
+            "Matnli PDF’dan .docx hujjati yarating",
+            "Matnlı PDF’dan .docx hüccäti yaratıñ",
+            "Матнли PDF’дан .docx ҳужжати яратинг",
+            "Создайте .docx из PDF с текстом",
+            "Create a .docx document from a text-based PDF"
+        ],
+        'pdf.back': ["Barcha vositalar", "Barça vasitalar", "Барча воситалари", "Все инструменты", "All tools"],
+        'pdf.drop.title': ["Faylni tanlang yoki bu yerga tashlang", "Faylnı seçiñ yaki bu yerge taşlañ", "Файлни танланг ёки бу ерга ташланг", "Выберите файл или перетащите сюда", "Choose a file or drop it here"],
+        'pdf.drop.desc': ["Bir nechta faylni birga yuklash mumkin", "Bir neçe faylnı birge yüklemek mümkün", "Бир неча файлни бирга юклаш мумкин", "Можно загрузить несколько файлов", "You can upload multiple files"],
+        'pdf.files': ["Fayllar", "Faillar", "Файллар", "Файлы", "Files"],
+        'pdf.addMore': ["Fayl qo‘shish", "Fayl qoşuş", "Файл қўшиш", "Добавить файлы", "Add files"],
+        'pdf.remove': ["O‘chirish", "Öçürüş", "Ўчириш", "Удалить", "Remove"],
+        'pdf.up': ["Yuqoriga", "Yukarığa", "Юқорига", "Выше", "Move up"],
+        'pdf.down': ["Pastga", "Aşağığa", "Пастга", "Ниже", "Move down"],
+        'pdf.process': ["Bajarish", "Bajarış", "Бажариш", "Выполнить", "Process"],
+        'pdf.download': ["Yuklab olish", "Yüklenip aliş", "Юклаб олиш", "Скачать", "Download"],
+        'pdf.downloadZip': ["ZIP yuklab olish", "ZIP yüklenip aliş", "ZIP юклаб олиш", "Скачать ZIP", "Download ZIP"],
+        'pdf.clear': ["Tozalash", "Tozalaş", "Тозалаш", "Очистить", "Clear"],
+        'pdf.progress': ["{done} / {total} sahifa qayta ishlanmoqda…", "{done} / {total} sahife qayta işlenmekte…", "{done} / {total} саҳифа қайта ишланмоқда…", "Обработка: {done} / {total} стр.…", "Processing {done} / {total} pages…"],
+        'pdf.ready': ["Tayyor", "Tayyar", "Тайёр", "Готово", "Ready"],
+        'pdf.empty': ["Avval fayl yuklang", "Avval fayl yükleniñ", "Аввал файл юкланг", "Сначала загрузите файл", "Upload a file first"],
+        'pdf.fileInfo': ["{name} · {pages} sahifa · {size}", "{name} · {pages} sahife · {size}", "{name} · {pages} саҳифа · {size}", "{name} · {pages} стр. · {size}", "{name} · {pages} pages · {size}"],
+        'pdf.pageCount': ["{n} sahifa", "{n} sahife", "{n} саҳифа", "{n} стр.", "{n} pages"],
+        'pdf.err.ext': ["Faqat {ext} formatidagi fayllar qabul qilinadi", "Faqat {ext} formatındakı faillar qabul qılınadı", "Фақат {ext} форматидаги файллар қабул қилинади", "Поддерживаются только файлы {ext}", "Only {ext} files are accepted"],
+        'pdf.err.password': ["Bu PDF parol bilan himoyalangan — avval parolini olib tashlang", "Bu PDF parol bilen qorğalğan — avval parolnı alıp taşlañ", "Бу PDF парол билан ҳимояланган — аввал паролни олиб ташланг", "Этот PDF защищён паролем — сначала снимите пароль", "This PDF is password-protected — remove the password first"],
+        'pdf.err.empty': ["Fayl bo‘sh yoki o‘qib bo‘lmaydi", "Fayl boş yaki oqılamaydı", "Файл бўш ёки ўқиб бўлмайди", "Файл пуст или не читается", "The file is empty or cannot be read"],
+        'pdf.err.lib': ["Kutubxona yuklanmadi — internet aloqasini tekshiring", "Kütüphane yüklenmedi — internet alaqasını tekshiriñ", "Кутубхона юкланмади — интернет алоқасини текширинг", "Не удалось загрузить библиотеку — проверьте интернет", "A library failed to load — check your connection"],
+        'pdf.err.pages': ["Kamida {n} ta sahifa kerak", "Kamında {n} sahife kerek", "Камида {n} та саҳифа керак", "Нужно минимум {n} стр.", "At least {n} page(s) required"],
+        'pdf.err.noSelection': ["Kamida bitta sahifani tanlang", "Kamında bir sahifenı seçiñ", "Камида битта саҳифани танланг", "Выберите хотя бы одну страницу", "Select at least one page"],
+        'merge.hint': ["Fayllarni sudrab tartibini o‘zgartiring", "Faillarnı sürüp tertipinı özgartiriñ", "Файлларни судраб тартибини ўзгайтиринг", "Перетащите файлы, чтобы изменить порядок", "Drag files to change their order"],
+        'split.select': ["Sahifalarni bosing yoki diapazon kiriting", "Sahifalarnı basıñ yaki diapazon kiritiñ", "Саҳифаларни босинг ёки диапазон киритинг", "Нажимайте на страницы или введите диапазон", "Click pages or enter a range"],
+        'split.range': ["Diapazon (masalan: 1, 3-5, 8)", "Diapazon (meselen: 1, 3-5, 8)", "Диапазон (масалан: 1, 3-5, 8)", "Диапазон (например: 1, 3-5, 8)", "Range (e.g. 1, 3-5, 8)"],
+        'split.rangePh': ["1, 3-5, 8", "1, 3-5, 8", "1, 3-5, 8", "1, 3-5, 8", "1, 3-5, 8"],
+        'split.all': ["Hammasini tanlash", "Hammasını seçme", "Ҳаммасини танлаш", "Выбрать все", "Select all"],
+        'split.none': ["Tanlovni tozalash", "Seçimni tozalaş", "Танловни тозалаш", "Снять выбор", "Clear selection"],
+        'split.single': ["Bitta PDF", "Bir PDF", "Битта PDF", "Один PDF", "Single PDF"],
+        'split.separate': ["Alohida PDF’lar (ZIP)", "Ayrı PDF’ler (ZIP)", "Алоҳида PDF’лар (ZIP)", "Отдельные PDF (ZIP)", "Separate PDFs (ZIP)"],
+        'split.count': ["{n} ta sahifa tanlandi", "{n} sahife seçildi", "{n} та саҳифа танланди", "Выбрано страниц: {n}", "{n} page(s) selected"],
+        'comp.level': ["Siqish darajasi", "Sıkıştırma derecesi", "Сиқиш даражаси", "Степень сжатия", "Compression level"],
+        'comp.light': ["Yengil (yuqori sifat)", "Yengil (yuqarı sıfat)", "Енгил (юқори сифат)", "Лёгкое (высокое качество)", "Light (high quality)"],
+        'comp.medium': ["O‘rtacha (tavsiya etilgan)", "Ortança (tavsiye etilgen)", "Ўртача (тавсия этилган)", "Среднее (рекомендуется)", "Medium (recommended)"],
+        'comp.strong': ["Kuchli (minimal hajm)", "Küçli (minimal hajım)", "Кучли (минимал ҳажм)", "Сильное (минимум размера)", "Strong (smallest size)"],
+        'comp.size': ["Asl hajm → Yangi hajm", "Asıl hajım → Yaña hajım", "Асл ҳажм → Янги ҳажм", "Исходный размер → Новый размер", "Original → Compressed"],
+        'comp.saved': ["{p}% kamaydi", "{p}% azaldı", "{p}% камайди", "−{p}%", "{p}% smaller"],
+        'comp.bigger': ["Siqilgan fayl aslidan kichik emas — asl fayl saqlandi", "Sıkıştırılğan fayl asıldan kiçik emes — asıl fayl saqlandı", "Сиқилган файл аслидан кичик эмас — асл файл сақланди", "Сжатый файл не меньше исходного — сохранён оригинал", "Compressed file is not smaller — keeping the original"],
+        'img.format': ["Format", "Format", "Формат", "Формат", "Format"],
+        'img.quality': ["Sifat (JPG)", "Sıfat (JPG)", "Сифат (JPG)", "Качество (JPG)", "Quality (JPG)"],
+        'img.dpi': ["Aniqlik (DPI)", "Anıqlıq (DPI)", "Аниқлик (DPI)", "Разрешение (DPI)", "Resolution (DPI)"],
+        'img.page': ["Sahifa", "Sahife", "Саҳифа", "Страница", "Page"],
+        'img.one': ["Bitta sahifani yuklab olish", "Bir sahifeni yüklenip aliş", "Битта саҳифани юклаб олиш", "Скачать одну страницу", "Download one page"],
+        'img.all': ["Hammasini ZIP qilib yuklab olish", "Hammasını ZIP qılıp yüklenip aliş", "Ҳаммасини ZIP қилиб юклаб олиш", "Скачать все в ZIP", "Download all as ZIP"],
+        'img2pdf.size': ["Sahifa o‘lchami", "Sahife ölçemi", "Саҳифа ўлчами", "Размер страницы", "Page size"],
+        'img2pdf.a4': ["A4", "A4", "A4", "A4", "A4"],
+        'img2pdf.auto': ["Avto (rasm bo‘yicha)", "Avto (rasm boyınça)", "Авто (расм бўйича)", "Авто (по размеру картинки)", "Auto (image size)"],
+        'img2pdf.orient': ["Yo‘nalish", "Yönaliş", "Йўналиш", "Ориентация", "Orientation"],
+        'img2pdf.portrait': ["Kitob", "Kitap", "Китоб", "Книжная", "Portrait"],
+        'img2pdf.landscape': ["Albom", "Albom", "Альбом", "Альбомная", "Landscape"],
+        'img2pdf.margin': ["Chekka bo‘shliq", "Çekke boşluq", "Чекка бўшлиқ", "Поля", "Margin"],
+        'img2pdf.m0': ["Yo‘q", "Yoq", "Йўқ", "Нет", "None"],
+        'img2pdf.m1': ["Kichik", "Kiçik", "Кичик", "Малые", "Small"],
+        'img2pdf.m2': ["Katta", "Katta", "Катта", "Большие", "Large"],
+        'rot.left': ["90° chapga", "90° çepke", "90° чапга", "90° влево", "90° left"],
+        'rot.right': ["90° o‘ngga", "90° oñğa", "90° ўнгга", "90° вправо", "90° right"],
+        'rot.delete': ["O‘chirish", "Öçürüş", "Ўчириш", "Удалить", "Remove"],
+        'edit.page': ["Sahifa", "Sahife", "Саҳифа", "Страница", "Page"],
+        'edit.addText': ["Matn qo‘shish", "Matn qoşuş", "Матн қўшиш", "Добавить текст", "Add text"],
+        'edit.addStamp': ["Muhr / imzo (PNG)", "Möhür / imza (PNG)", "Муҳр / имзо (PNG)", "Печать / подпись (PNG)", "Stamp / signature (PNG)"],
+        'edit.whiteout': ["Oq to‘rtburchak", "Aq törtburchaq", "Оқ тўртбурчак", "Белый прямоугольник", "Whiteout box"],
+        'edit.textVal': ["Matn", "Matn", "Матн", "Текст", "Text"],
+        'edit.textSize': ["O‘lcham", "Ölçem", "Ўлчам", "Размер", "Size"],
+        'edit.color': ["Rang", "Reñ", "Ранг", "Цвет", "Color"],
+        'edit.hint': ["Elementni bosing va sudrab joylashtiring; burchakdan o‘lchamini o‘zgartiring", "Elementnı basıp sürüp joyalaştırıñ; burçaqdan ölçemin özgartiriñ", "Элементни босинг ва судраб жойлаштиринг; бурчакдан ўлчамини ўзгайтиринг", "Нажмите и перетащите элемент; измените размер за угол", "Click and drag an element; resize from its corner"],
+        'edit.deleteSel': ["Tanlanganini o‘chirish", "Seçilgenini öçürüş", "Танланганини ўчириш", "Удалить выбранное", "Delete selected"],
+        'edit.reset': ["O‘zgarishlarni bekor qilish", "Özgerişlerni biqar qılış", "Ўзгаришларни бекор қилиш", "Отменить изменения", "Reset changes"],
+        'num.enable': ["Sahifa raqami qo‘shish", "Sahife raqamı qoşuş", "Саҳифа рақамини қўшиш", "Добавить нумерацию", "Add page numbers"],
+        'num.format': ["Ko‘rinish", "Köriniş", "Кўриниш", "Формат", "Format"],
+        'num.plain': ["1", "1", "1", "1", "1"],
+        'num.total': ["1 / N", "1 / N", "1 / N", "1 / N", "1 / N"],
+        'num.pos': ["Joylashuv", "Joylaşuv", "Жойлашув", "Расположение", "Position"],
+        'num.bottom': ["Pastki", "Aşağı", "Пастки", "Снизу", "Bottom"],
+        'num.top': ["Yuqori", "Yukarı", "Юқори", "Сверху", "Top"],
+        'num.left': ["Chap", "Çep", "Чап", "Слева", "Left"],
+        'num.center': ["O‘rta", "Orta", "Ўрта", "По центру", "Center"],
+        'num.right': ["O‘ng", "Oñ", "Ўнг", "Справа", "Right"],
+        'wm.enable': ["Suv belgisi (Watermark)", "Suv belgisi (Watermark)", "Сув белгиси (Watermark)", "Водяной знак", "Watermark"],
+        'wm.text': ["Matn", "Matn", "Матн", "Текст", "Text"],
+        'wm.opacity': ["Shaffoflik", "Şeffaflıq", "Шаффофлик", "Прозрачность", "Opacity"],
+        'wm.angle': ["Burchak", "Burçaq", "Бурчак", "Наклон", "Angle"],
+        'wm.diagonal': ["Qiya", "Qıya", "Қия", "Диагональный", "Diagonal"],
+        'wm.flat': ["Gorizontal", "Gorizontal", "Горизонтал", "Горизонтальный", "Horizontal"],
+        'docx.warn': [
+            "Eslatma: skanerlangan yoki murakkab jadvalli PDF’larda matn va formatlash to‘liq saqlanmasligi mumkin (Beta).",
+            "Eslatma: skanerlenip yaki muräkkep cavallı PDF’lerde matn ve formatlash tolıq saqlanması mumkin emes (Beta).",
+            "Эслатма: сканерланган ёки мураккаб жадвалларли PDF’ларда матн ва форматлаш тўлиқ сақланмаслиги мумкин (Beta).",
+            "Примечание: в отсканированных PDF и документах со сложными таблицами текст и форматирование могут сохраниться не полностью (Beta).",
+            "Note: scanned PDFs or complex tables may not preserve text and formatting completely (Beta)."
         ]
     };
 
@@ -579,7 +788,8 @@
     function apply() {
         var meta = META[current];
         document.documentElement.lang = meta.lang;
-        document.title = t('meta.title');
+        var pg = document.body && document.body.getAttribute('data-page');
+        document.title = t(pg === 'pdf' ? 'meta.pdf.title' : 'meta.title');
 
         each('[data-i18n]', function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
         each('[data-i18n-html]', function (el) { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
