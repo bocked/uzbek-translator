@@ -25,3 +25,9 @@ desktop.ini
 .env
 *.pem
 *.key
+
+# Cloudflare Worker local artifacts
+.wrangler/
+node_modules/
+worker/.wrangler/
+worker/node_modules/

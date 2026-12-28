@@ -72,6 +72,113 @@
         a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
     }
+
+    /* ---------------------------------------------------- edit gate (Telegram) */
+    var EDIT_GATE_API = (window.PDF_EDIT_API || 'https://edit-api.yerlikoglon.uz/api/verify-code');
+    var EDIT_CODE_KEY = 'yerlikoglon:editCode:v1';
+    function getSavedCode() { return (storeGet(EDIT_CODE_KEY, '') || '').toString().trim().toUpperCase(); }
+    function saveCode(code) { storeSet(EDIT_CODE_KEY, (code || '').toString().trim().toUpperCase()); }
+    function clearCode() { try { localStorage.removeItem(EDIT_CODE_KEY); } catch(e) { storeSet(EDIT_CODE_KEY, ''); } }
+
+    function openEditGate(onSuccess) {
+        var old = document.getElementById('editGate'); if (old) old.remove();
+        var overlay = el('div', 'modal-overlay');
+        overlay.id = 'editGate';
+        overlay.innerHTML =
+            '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="gateTitle">' +
+              '<div class="modal-head">' +
+                '<h3 id="gateTitle" data-i18n="gate.title"></h3>' +
+                '<button type="button" class="icon-btn sm" id="gateClose" aria-label="Close">✕</button>' +
+              '</div>' +
+              '<p class="modal-desc" data-i18n="gate.desc"></p>' +
+              '<div class="modal-actions">' +
+                '<a class="btn primary" id="gateBotLink" href="https://t.me/yerlikoglon_bot" target="_blank" rel="noopener" data-i18n="gate.openBot"></a>' +
+              '</div>' +
+              '<label class="field" style="margin-top:14px;display:flex;">' +
+                '<span data-i18n="gate.codeLabel"></span>' +
+                '<input id="gateCode" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="gate.placeholder" style="text-transform:uppercase;letter-spacing:.04em">' +
+              '</label>' +
+              '<div class="modal-row">' +
+                '<button type="button" class="btn primary" id="gateVerify" data-i18n="gate.verify"></button>' +
+                '<span class="result-meta" id="gateMsg" aria-live="polite"></span>' +
+              '</div>' +
+              '<p class="modal-note" data-i18n="gate.note"></p>' +
+            '</div>';
+        document.body.appendChild(overlay);
+        if (window.I18N && window.I18N.apply) window.I18N.apply();
+        var inp = overlay.querySelector('#gateCode');
+        var msg = overlay.querySelector('#gateMsg');
+        var verifyBtn = overlay.querySelector('#gateVerify');
+        var saved = getSavedCode();
+        if (saved) inp.value = saved;
+        function close() { overlay.remove(); document.removeEventListener('keydown', onKey); }
+        function onKey(e){ if(e.key==='Escape') close(); }
+        overlay.addEventListener('click', function(e){ if (e.target === overlay) close(); });
+        overlay.querySelector('#gateClose').addEventListener('click', close);
+        document.addEventListener('keydown', onKey);
+        inp.focus();
+
+        async function submit() {
+            var code = (inp.value || '').trim().toUpperCase();
+            if (!code) { msg.textContent = t('gate.invalid'); msg.style.color = 'var(--danger)'; return; }
+            verifyBtn.disabled = true;
+            msg.textContent = t('gate.checking'); msg.style.color = '';
+            try {
+                var res = await fetch(EDIT_GATE_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: code })
+                });
+                var data = await res.json().catch(function(){ return {}; });
+                if (data && data.valid) {
+                    saveCode(code);
+                    msg.textContent = t('gate.ok'); msg.style.color = 'var(--ok)';
+                    setTimeout(function(){ close(); if (onSuccess) onSuccess(); }, 250);
+                    return;
+                }
+                clearCode();
+                var reason = (data && data.reason) || 'invalid';
+                var key = 'gate.invalid';
+                if (reason === 'expired') key = 'gate.expired';
+                else if (reason === 'left_channel' || reason === 'not_member') key = reason === 'left_channel' ? 'gate.left' : 'gate.notMember';
+                else if (reason === 'check_failed') key = 'gate.error';
+                msg.textContent = t(key); msg.style.color = 'var(--danger)';
+            } catch (err) {
+                msg.textContent = t('gate.error'); msg.style.color = 'var(--danger)';
+            } finally {
+                verifyBtn.disabled = false;
+            }
+        }
+        verifyBtn.addEventListener('click', submit);
+        inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    }
+
+    async function gatedDownload(blob, name) {
+        // Only PDF edit export is gated. Other tools remain free.
+        if (state.tool !== 'edit') { download(blob, name); return; }
+        var code = getSavedCode();
+        if (!code) { openEditGate(function(){ gatedDownload(blob, name); }); return; }
+        try {
+            var res = await fetch(EDIT_GATE_API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: code })
+            });
+            var data = await res.json().catch(function(){ return {}; });
+            if (data && data.valid) { download(blob, name); return; }
+            clearCode();
+            var reason = (data && data.reason) || 'invalid';
+            if (reason === 'left_channel') toast(t('gate.left'), true);
+            else if (reason === 'expired') toast(t('gate.expired'), true);
+            else if (reason === 'not_member') toast(t('gate.notMember'), true);
+            else toast(t('gate.invalid'), true);
+            openEditGate(function(){ gatedDownload(blob, name); });
+        } catch (e) {
+            // network issue: do not silently bypass; ask to retry
+            toast(t('gate.error'), true);
+            openEditGate(function(){ gatedDownload(blob, name); });
+        }
+    }
     function el(tag, cls, html) {
         var e = document.createElement(tag);
         if (cls) e.className = cls;
@@ -227,7 +334,7 @@
             meta.appendChild(extra);
         }
         var dl = btn('<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 18v.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V18"/></svg> ' + t('pdf.download'), 'primary');
-        dl.addEventListener('click', function () { if (state.result) download(state.result.blob, state.result.name); });
+        dl.addEventListener('click', function () { if (state.result) gatedDownload(state.result.blob, state.result.name); });
         rb.appendChild(meta);
         rb.appendChild(dl);
         rb.hidden = false;

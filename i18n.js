@@ -761,6 +761,104 @@
             "Эслатма: сканерланган ёки мураккаб жадвалларли PDF’ларда матн ва форматлаш тўлиқ сақланмаслиги мумкин (Beta).",
             "Примечание: в отсканированных PDF и документах со сложными таблицами текст и форматирование могут сохраниться не полностью (Beta).",
             "Note: scanned PDFs or complex tables may not preserve text and formatting completely (Beta)."
+        ],
+        'gate.title': [
+            "Kodni kiriting",
+            "Kodnı kiritiñ",
+            "Кодни киритинг",
+            "Введите код",
+            "Enter code"
+        ],
+        'gate.desc': [
+            "PDF tahrirlash natijasini yuklab olish uchun @yerlikoglon_bot orqali kanalga obuna bo‘ling va 7 kunlik bepul kod oling.",
+            "PDF tahrirleme natijasını yüklenip alış üşün @yerlikoglon_bot arqalı kanalğa obuna bolıñ ve 7 künlik bepul kod alıñ.",
+            "PDF таҳрирлаш натижасини юклаб олиш учун @yerlikoglon_bot орқали каналга обуна бўлинг ва 7 кунлик бепул код олинг.",
+            "Чтобы скачать результат редактирования PDF, подпишитесь на канал через @yerlikoglon_bot и получите бесплатный 7-дневный код.",
+            "To download the edited PDF, subscribe to the channel via @yerlikoglon_bot and get a free 7-day code."
+        ],
+        'gate.openBot': [
+            "Botga o‘tish",
+            "Botqa ötiş",
+            "Ботга ўтиш",
+            "Открыть бота",
+            "Open bot"
+        ],
+        'gate.codeLabel': [
+            "Kod",
+            "Kod",
+            "Код",
+            "Код",
+            "Code"
+        ],
+        'gate.placeholder': [
+            "YERK-XXXX-XXXX",
+            "YERK-XXXX-XXXX",
+            "YERK-XXXX-XXXX",
+            "YERK-XXXX-XXXX",
+            "YERK-XXXX-XXXX"
+        ],
+        'gate.verify': [
+            "Tasdiqlash",
+            "Tastıqlau",
+            "Тасдиқлаш",
+            "Подтвердить",
+            "Verify"
+        ],
+        'gate.checking': [
+            "Tekshirilmoqda…",
+            "Tekşirilmekte…",
+            "Текширилмоқда…",
+            "Проверка…",
+            "Checking…"
+        ],
+        'gate.invalid': [
+            "Kod noto‘g‘ri yoki topilmadi.",
+            "Kod noturı yaki tapılmadı.",
+            "Код нотўғри ёки топилмади.",
+            "Код неверный или не найден.",
+            "The code is invalid or was not found."
+        ],
+        'gate.expired': [
+            "Kod muddati tugagan. Bot orqali yangi kod oling.",
+            "Kodnıñ müddeti bitken. Bot arqalı yaña kod alıñ.",
+            "Код муддати тугаган. Бот орқали янги код олинг.",
+            "Срок действия кода истёк. Получите новый код в боте.",
+            "This code has expired. Get a new code from the bot."
+        ],
+        'gate.left': [
+            "Siz kanal obunasidan chiqib ketgansiz. Kod bekor qilindi — qayta obuna bo‘lib, yangi kod oling.",
+            "Siz kanal obunasınan şıqıp ketkensiiz. Kod biqar qılındı — qayta obuna bolıp, yaña kod alıñ.",
+            "Сиз канал обунасидан чиқиб кетгансиз. Код бекор қилинди — қайта обуна бўлиб, янги код олинг.",
+            "Вы отписались от канала. Код отменён — подпишитесь снова и получите новый код.",
+            "You left the channel. The code was revoked — subscribe again and get a new code."
+        ],
+        'gate.notMember': [
+            "Kanal obunasi tasdiqlanmadi. Avval obuna bo‘ling.",
+            "Kanal obunası tastıqlanmadı. Avval obuna bolıñ.",
+            "Канал обунаси тасдиқланмади. Аввал обуна бўлинг.",
+            "Подписка на канал не подтверждена. Сначала подпишитесь.",
+            "Channel subscription is not confirmed. Please subscribe first."
+        ],
+        'gate.error': [
+            "Tekshirishda xatolik. Internetni tekshirib, qayta urinib ko‘ring.",
+            "Tekşirişte qatelik. Internetti tekşirip, qayta urınıp köriñ.",
+            "Текширишда хатолик. Интернетни текшириб, қайта уриниб кўринг.",
+            "Ошибка проверки. Проверьте интернет и попробуйте снова.",
+            "Verification failed. Check your connection and try again."
+        ],
+        'gate.ok': [
+            "Kod tasdiqlandi. Yuklab olish boshlandi.",
+            "Kod tastıqlandı. Yüklenip alış başlandı.",
+            "Код тасдиқланди. Юклаб олиш бошланди.",
+            "Код подтверждён. Загрузка началась.",
+            "Code verified. Download started."
+        ],
+        'gate.note': [
+            "Kod 7 kun amal qiladi. Faqat PDF tahrirlash yuklab olish uchun talab qilinadi; boshqa vositalar bepul.",
+            "Kod 7 kün amal qıladı. Faqat PDF tahrirleme yüklenip alış üşün talap qılınadı; başqa vasitalar bepul.",
+            "Код 7 кун амал қилади. Фақат PDF таҳрирлаш юклаб олиш учун талаб қилинади; бошқа воситалар бепул.",
+            "Код действует 7 дней. Он нужен только для скачивания отредактированного PDF; остальные инструменты бесплатны.",
+            "The code is valid for 7 days. It is required only for downloading edited PDFs; other tools remain free."
         ]
     };
 
