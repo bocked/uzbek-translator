@@ -62,13 +62,6 @@
             "Переведите текст в новый узбекский алфавит",
             "Convert text to the new Uzbek alphabet"
         ],
-        'intro.desc': [
-            "Eski lotin yoki kirill yozuvidagi matnni, Word va Excel hujjatlarini bir zumda yangi alifboga o'tkazing. Hech narsa serverga yuborilmaydi.",
-            "Eski lotin yoki kirill yozuvidagi matnni, Word va Excel hujjatlarini bir zumda yangi alifboga ötkazing. Heç narsa serverga yuborilmaydi.",
-            "Эски лотин ёки кирилл ёзувидаги матнни, Word ва Excel ҳужжатларини бир зумда янги алифбога ўтказинг. Ҳеч нарса серверга юборилмайди.",
-            "Мгновенно переводите текст со старой латиницы или кириллицы, а также документы Word и Excel в новый алфавит. Ничего не отправляется на сервер.",
-            "Instantly convert text from old Latin or Cyrillic, plus Word and Excel documents, to the new alphabet. Nothing is sent to a server."
-        ],
         'setup.label': [
             "Yo'nalish", "Yönaliş", "Йўналиш", "Направление", "Direction"
         ],
@@ -240,11 +233,11 @@
 
         /* --- footer / lang ----------------------------------------------- */
         'footer.line': [
-            "<b>Yangi o'zbek alifbosi</b> · hammasi brauzerda ishlaydi · fayllar hech qayerga yuborilmaydi",
-            "<b>Yangi özbek alifbosi</b> · hammasi brauzerda işlaydi · fayllar heç qayerga yuborilmaydi",
-            "<b>Янги ўзбек алифбоси</b> · ҳаммаси браузерда ишлайди · файллар ҳеч қаерга юборилмайди",
-            "<b>Новый узбекский алфавит</b> · всё работает в браузере · файлы никуда не отправляются",
-            "<b>New Uzbek alphabet</b> · runs entirely in your browser · files are never uploaded"
+            "<b>Yangi o'zbek alifbosi</b> · matn, Word va Excel hujjatlarini bir zumda o'tkazing · hammasi brauzerda ishlaydi, fayllar hech qayerga yuborilmaydi",
+            "<b>Yangi özbek alifbosi</b> · matn, Word va Excel hujjatlarini bir zumda ötkazing · hammasi brauzerda işlaydi, fayllar heç qayerga yuborilmaydi",
+            "<b>Янги ўзбек алифбоси</b> · матн, Word ва Excel ҳужжатларини бир зумда ўтказинг · ҳаммаси браузерда ишлайди, файллар ҳеч қаерга юборилмайди",
+            "<b>Новый узбекский алфавит</b> · мгновенно переводите текст, документы Word и Excel · всё работает в браузере, файлы никуда не отправляются",
+            "<b>New Uzbek alphabet</b> · instantly convert text, Word and Excel documents · runs entirely in your browser, files are never uploaded"
         ],
         'visits.title': [
             "Har bir tashrifchi 24 soatda bir marta hisoblanadi",
