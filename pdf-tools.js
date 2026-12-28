@@ -46,7 +46,7 @@
         result: null
     };
     var toastTimer = null;
-    var DOCX_URL = 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
+    var DOCX_URL = 'vendor/docx.min.js?v=1';
 
     /* ------------------------------------------------------------- umumiy */
     function toast(msg, bad) {
@@ -101,9 +101,8 @@
         if (!window.PDFLib || !window.pdfjsLib || !window.JSZip) {
             throw new Error(t('pdf.err.lib'));
         }
-        if (window.pdfjsLib.GlobalWorkerOptions) {
-            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-                'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+        if (window.pdfjsLib.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js?v=1';
         }
     }
     function checkFile(file, exts) {
@@ -1351,8 +1350,7 @@
         window.addEventListener('dragover', function (e) { e.preventDefault(); });
         window.addEventListener('drop', function (e) { e.preventDefault(); });
         if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
-            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-                'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js?v=1';
         }
     }
 
