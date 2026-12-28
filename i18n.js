@@ -85,6 +85,28 @@
         'mode.orqaga': [
             "Yangi → Lotin", "Yangi → Lotin", "Янги → Лотин", "Новая → Латиница", "New → Latin"
         ],
+        'dir.auto': [
+            "Avto", "Avto", "Авто", "Авто", "Auto"
+        ],
+        'dir.eski': [
+            "Eski lotin", "Eski lotin", "Эски лотин", "Старая латиница", "Old Latin"
+        ],
+        'dir.kirill': [
+            "Kirill", "Kirill", "Кирилл", "Кириллица", "Cyrillic"
+        ],
+        'dir.yangi': [
+            "Yangi alifbo", "Yangi alifbo", "Янги алифбо", "Новый алфавит", "New alphabet"
+        ],
+        'dir.from': [
+            "Manba yozuvi", "Manba yözüvi", "Манба ёзуви", "Исходный алфавит", "Source script"
+        ],
+        'dir.to': [
+            "Natija yozuvi", "Netiçe yözüvi", "Натижа ёзуви", "Целевой алфавит", "Target script"
+        ],
+        'dir.swap': [
+            "Yo'nalishni almashtirish", "Yönalişni almaştiriş", "Йўналишни алмаштириш",
+            "Поменять направление", "Swap direction"
+        ],
         'opt.links': [
             "Havolalarni saqlash", "Havolalarni saqlaş", "Ҳаволаларни сақлаш",
             "Сохранять ссылки", "Keep links"
@@ -314,6 +336,9 @@
         ],
         'out.eski': [
             "eski lotin", "eski lotin", "эски лотин", "старая латиница", "old Latin"
+        ],
+        'out.kirill': [
+            "kirill", "kirill", "кирилл", "кириллица", "Cyrillic"
         ],
         'file.converting': [
             "o'girilmoqda…", "ögirilmoqda…", "ўгирилмоқда…", "преобразование…", "converting…"

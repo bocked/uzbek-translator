@@ -22,7 +22,16 @@
         text: 'yerlikoglon:textopts:v1',
         hist: 'yerlikoglon:history:v1'
     };
-    var MODES = ['lotin', 'kirill', 'orqaga'];
+    var FROM_DIRS = ['auto', 'eski', 'kirill', 'yangi'];
+    var TO_DIRS = ['yangi', 'eski', 'kirill'];
+    var CORE_MODES = {
+        'eski>yangi': 'lotin',
+        'kirill>yangi': 'kirill',
+        'yangi>eski': 'orqaga',
+        'yangi>kirill': 'orqaga+kirillga',
+        'eski>kirill': 'kirillga',
+        'kirill>eski': 'eski'
+    };
 
     function storeGet(key, fallback) {
         try {
@@ -35,9 +44,18 @@
     }
 
     var textOpts = storeGet(KEY.text, { links: true, apos: false, spaces: false }) || {};
-    var savedMode = storeGet(KEY.mode, 'lotin');
+    var savedMode = storeGet(KEY.mode, null);
+    var savedDir = { from: 'auto', to: 'yangi' };
+    if (savedMode && typeof savedMode === 'object') {
+        savedDir.from = FROM_DIRS.indexOf(savedMode.from) >= 0 ? savedMode.from : 'auto';
+        savedDir.to = TO_DIRS.indexOf(savedMode.to) >= 0 ? savedMode.to : 'yangi';
+    } else if (savedMode === 'kirill') savedDir = { from: 'kirill', to: 'yangi' };
+    else if (savedMode === 'orqaga') savedDir = { from: 'yangi', to: 'eski' };
+    else if (savedMode === 'lotin') savedDir = { from: 'eski', to: 'yangi' };
+
     var state = {
-        mode: MODES.indexOf(savedMode) >= 0 ? savedMode : 'lotin',
+        from: savedDir.from,
+        to: savedDir.to,
         keepLinks: textOpts.links !== false,
         aposFix: !!textOpts.apos,
         spacesFix: !!textOpts.spaces,
@@ -75,7 +93,52 @@
         return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    function buildDiff(source, out, mode, keepLinks) {
+    /* --- 6 ta yo'nalish: faqat alifbo-core qoidalaridan foydalanadi -------- */
+    function convertSpan(text, core) {
+        if (!core) {
+            var identity = new Array(text.length);
+            for (var i = 0; i < text.length; i++) identity[i] = i;
+            return { out: text, map: identity };
+        }
+        if (core === 'orqaga+kirillga') {
+            var a = AlifboCore.convertWithMap(text, 'orqaga');
+            var b = AlifboCore.convertWithMap(a.out, 'kirillga');
+            return AlifboCore.compose(a, b);
+        }
+        return AlifboCore.convertWithMap(text, core);
+    }
+
+    function convertSafe(text, core, keepLinks) {
+        if (!core) return text;
+        if (core !== 'orqaga+kirillga') {
+            return AlifboCore.convertTextSafe(text, core, { keepLinks: keepLinks });
+        }
+        if (keepLinks === false) return convertSpan(text, core).out;
+        var out = '', last = 0, m;
+        LINK_RE.lastIndex = 0;
+        while ((m = LINK_RE.exec(text)) !== null) {
+            out += convertSpan(text.slice(last, m.index), core).out + m[0];
+            last = m.index + m[0].length;
+        }
+        out += convertSpan(text.slice(last), core).out;
+        return out;
+    }
+
+    function effectiveDir(source) {
+        var from = state.from;
+        if (from === 'auto') {
+            var det = AlifboCore.detectAlphabet(source);
+            from = (det.code === 'yangi' || det.code === 'kirill' || det.code === 'eski')
+                ? det.code : 'eski';
+        }
+        return {
+            from: from,
+            to: state.to,
+            core: (from === state.to) ? null : (CORE_MODES[from + '>' + state.to] || null)
+        };
+    }
+
+    function buildDiff(source, out, core, keepLinks) {
         var changed = new Array(out.length).fill(false);
         var segs = [];
         var last = 0, m;
@@ -96,7 +159,7 @@
         for (var s = 0; s < segs.length; s++) {
             var seg = segs[s];
             if (seg.protect) { pos += seg.text.length; continue; }
-            var res = AlifboCore.convertWithMap(seg.text, mode);
+            var res = convertSpan(seg.text, core);
             if (pos + res.out.length > out.length) return escHtml(out);
             for (var k = 0; k < res.out.length; k++) {
                 var si = res.map[k];
@@ -132,13 +195,12 @@
         var src = $('src');
         var dst = $('dst');
         var source = cleanText(src.value);
-        var out = AlifboCore.convertTextSafe(source, state.mode, {
-            keepLinks: state.keepLinks
-        });
+        var dir = effectiveDir(source);
+        var out = convertSafe(source, dir.core, state.keepLinks);
 
         dst.value = out;
         if (state.diff) {
-            $('diffView').innerHTML = buildDiff(source, out, state.mode, state.keepLinks);
+            $('diffView').innerHTML = buildDiff(source, out, dir.core, state.keepLinks);
         }
 
         var words = source.trim() ? source.trim().split(/\s+/).length : 0;
@@ -153,7 +215,7 @@
         $('srcCount').textContent = src.value.length + ' ' + t('unit.char');
         $('stats').hidden = !src.value.trim();
 
-        $('outHint').textContent = state.mode === 'orqaga' ? t('out.eski') : t('out.yangi');
+        $('outHint').textContent = t('out.' + dir.to);
 
         if (justPasted) {
             justPasted = false;
@@ -768,7 +830,7 @@
         function done() {
             toast(t('toast.copied'));
             recordHistory({ kind: 'copy', label: text.slice(0, 90).replace(/\s+/g, ' '),
-                to: state.mode === 'orqaga' ? 'eski' : 'yangi', chars: text.length, text: text });
+                to: state.to, chars: text.length, text: text });
         }
         function fallback() {
             var tmp = document.createElement('textarea');
@@ -818,8 +880,8 @@
     function downloadTxt() {
         var text = $('dst').value;
         if (!text) { toast(t('toast.copyEmpty')); return; }
-        var to = state.mode === 'orqaga' ? 'eski' : 'yangi';
-        var name = (to === 'eski' ? 'eski-lotin' : 'yangi-alifbo') + '-matn.txt';
+        var to = state.to;
+        var name = ({ yangi: 'yangi-alifbo', eski: 'eski-lotin', kirill: 'kirill' }[to] || 'yangi-alifbo') + '-matn.txt';
         download(new Blob(['\uFEFF' + text], { type: 'text/plain;charset=utf-8' }), name);
         toast(t('toast.download', { name: name }));
         recordHistory({ kind: 'txt', label: name, to: to, chars: text.length, text: text });
@@ -833,19 +895,34 @@
             scheduleRefresh();
         });
 
-        Array.prototype.forEach.call($('modeSeg').querySelectorAll('button[data-mode]'), function (b) {
-            b.classList.toggle('active', b.getAttribute('data-mode') === state.mode);
-        });
+        $('fromSel').value = state.from;
+        $('toSel').value = state.to;
 
-        $('modeSeg').addEventListener('click', function (e) {
-            var btn = e.target.closest('button[data-mode]');
-            if (!btn) return;
-            state.mode = btn.getAttribute('data-mode');
-            storeSet(KEY.mode, state.mode);
-            Array.prototype.forEach.call(this.querySelectorAll('button'), function (b) {
-                b.classList.toggle('active', b === btn);
-            });
+        function saveDir() {
+            state.from = $('fromSel').value;
+            state.to = $('toSel').value;
+            storeSet(KEY.mode, { from: state.from, to: state.to });
             refresh();
+        }
+        $('fromSel').addEventListener('change', saveDir);
+        $('toSel').addEventListener('change', saveDir);
+
+        $('swapDirBtn').addEventListener('click', function () {
+            var from = $('fromSel').value;
+            var to = $('toSel').value;
+            var src = $('src');
+            var out = $('dst').value;
+
+            if (from === 'auto') {
+                var det = AlifboCore.detectAlphabet(cleanText(src.value)).code;
+                var prev = (det === 'eski' || det === 'kirill' || det === 'yangi') ? det : 'eski';
+                $('toSel').value = (prev === to) ? (to === 'eski' ? 'kirill' : 'eski') : prev;
+            } else {
+                $('fromSel').value = to;
+                $('toSel').value = from;
+            }
+            if (out) src.value = out;
+            saveDir();
         });
 
         $('settingsBtn').addEventListener('click', function (e) {
