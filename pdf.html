@@ -36,10 +36,30 @@
 }
 .tool-ico .i{width:20px;height:20px}
 .tool-copy{min-width:0;flex:1}
+.tool-title-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .tool-copy b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em}
-.tool-copy span{display:block;margin-top:4px;font-size:13px;color:var(--muted);line-height:1.5}
+.tool-copy > span{display:block;margin-top:4px;font-size:13px;color:var(--muted);line-height:1.5}
 .tool-arrow{flex:0 0 auto;color:var(--muted);align-self:center}
 .tool-arrow .i{width:16px;height:16px}
+
+/* PRO badge (faqat Tahrirlash / muhr) */
+.pro-badge{
+  display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;
+  padding:3px 8px;border-radius:999px;
+  font-size:10.5px;font-weight:750;letter-spacing:.06em;line-height:1.2;
+  color:#b45309;background:#fef3c7;border:1px solid #f5d383;
+  vertical-align:middle;white-space:nowrap;
+}
+.pro-badge .i{width:11px;height:11px;flex:0 0 auto}
+:root[data-theme="dark"] .pro-badge{
+  color:#fcd34d;background:rgba(180,83,9,.22);border-color:rgba(245,158,11,.42);
+}
+.tool-card.pro{border-color:#efd9a8;background:linear-gradient(180deg,rgba(254,243,199,.24),transparent 62%),var(--surface)}
+.tool-card.pro:hover{border-color:#e5b95f;background:linear-gradient(180deg,rgba(254,243,199,.4),transparent 66%),var(--surface)}
+:root[data-theme="dark"] .tool-card.pro{border-color:rgba(245,158,11,.32)}
+:root[data-theme="dark"] .tool-card.pro:hover{border-color:rgba(245,158,11,.55);background:linear-gradient(180deg,rgba(180,83,9,.14),transparent 66%),var(--surface)}
+.work-head .pro-badge{margin-top:2px}
+.btn .lock-ico{width:14px;height:14px;margin-left:2px;opacity:.85;flex:0 0 auto}
 
 .workspace{animation:fade .2s ease}
 .work-head{
@@ -310,6 +330,7 @@
         <span data-i18n="pdf.back">Barcha vositalar</span>
       </button>
       <h2 id="workTitle"></h2>
+      <span class="pro-badge" id="workPro" hidden data-i18n-title="pro.tooltip"><svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7.5 7.6 11 12 4.5 16.4 11 21 7.5 19.2 19H4.8L3 7.5Z"/><rect x="4.5" y="20" width="15" height="1.8" rx=".9"/></svg><span data-i18n="pro.badge">PRO</span></span>
     </div>
     <div class="card work-body" id="workBody"></div>
   </section>
@@ -328,8 +349,8 @@
 <script src="vendor/pdf-lib.min.js?v=1"></script>
 <script src="vendor/pdf.min.js?v=1"></script>
 <script src="vendor/jszip.min.js?v=1"></script>
-<script src="i18n.js?v=7"></script>
-<script src="pdf-tools.js?v=7"></script>
+<script src="i18n.js?v=8"></script>
+<script src="pdf-tools.js?v=8"></script>
 <script src="effects.js"></script>
 <script src="visits.js"></script>
 </body>

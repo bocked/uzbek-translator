@@ -859,6 +859,27 @@
             "Код 7 кун амал қилади. Фақат PDF таҳрирлаш юклаб олиш учун талаб қилинади; бошқа воситалар бепул.",
             "Код действует 7 дней. Он нужен только для скачивания отредактированного PDF; остальные инструменты бесплатны.",
             "The code is valid for 7 days. It is required only for downloading edited PDFs; other tools remain free."
+        ],
+        'pro.badge': [
+            "PRO",
+            "PRO",
+            "PRO",
+            "PRO",
+            "PRO"
+        ],
+        'pro.tooltip': [
+            "PRO · Obuna kodi bilan ochiladi",
+            "PRO · Obuna kodımen açıladı",
+            "PRO · Обуна коди билан очилади",
+            "PRO · Открывается по коду подписки",
+            "PRO · Unlock with a subscription code"
+        ],
+        'pro.download': [
+            "PRO kod bilan yuklab olish",
+            "PRO kodımen yüklenip alış",
+            "PRO код билан юклаб олиш",
+            "Скачать с PRO-кодом",
+            "Download with PRO code"
         ]
     };
 

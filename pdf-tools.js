@@ -25,6 +25,12 @@
     var TRASH = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="m6 7 1 12.4A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.6L18 7"/></svg>';
     var DRAG = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>';
     var ARROW = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+    var CROWN = '<svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7.5 7.6 11 12 4.5 16.4 11 21 7.5 19.2 19H4.8L3 7.5Z"/><rect x="4.5" y="20" width="15" height="1.8" rx=".9"/></svg>';
+    var LOCK = '<svg class="i lock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+    var DOWN = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 18v.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V18"/></svg>';
+    function proBadgeHtml() {
+        return '<span class="pro-badge" data-i18n-title="pro.tooltip">' + CROWN + '<span data-i18n="pro.badge">PRO</span></span>';
+    }
 
     var TOOLS = [
         { id: 'merge',    title: 'tool.merge',    desc: 'tool.merge.desc',    i: '<path d="M8 3h6l4 4v6"/><path d="M14 3v4h4"/><path d="M7 21H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2"/><path d="M17 13h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2"/><path d="M12 12v9"/><path d="m8.5 17.5 3.5 3.5 3.5-3.5"/>' },
@@ -33,7 +39,7 @@
         { id: 'pdf2img',  title: 'tool.pdf2img',  desc: 'tool.pdf2img.desc',  i: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L5 20"/>' },
         { id: 'img2pdf',  title: 'tool.img2pdf',  desc: 'tool.img2pdf.desc',  i: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L5 20"/><path d="M12 8v3"/><path d="m10.5 9.5 1.5-1.5 1.5 1.5"/>' },
         { id: 'rotate',   title: 'tool.rotate',   desc: 'tool.rotate.desc',   i: '<path d="M20 11a8 8 0 1 0-2.3 6.2"/><path d="M20 4v7h-7"/>' },
-        { id: 'edit',     title: 'tool.edit',     desc: 'tool.edit.desc',     i: '<path d="M4 20l4.4-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/><path d="m13.6 6.4 4 4"/>' },
+        { id: 'edit',     title: 'tool.edit',     desc: 'tool.edit.desc',     pro: true, i: '<path d="M4 20l4.4-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/><path d="m13.6 6.4 4 4"/>' },
         { id: 'number',   title: 'tool.number',   desc: 'tool.number.desc',   i: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 11h4"/><path d="M8 17h2"/><path d="M14 15h2v4"/>' },
         { id: 'docx',     title: 'tool.docx',     desc: 'tool.docx.desc',     i: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h5"/>' }
     ];
@@ -132,11 +138,13 @@
                 var data = await res.json().catch(function(){ return {}; });
                 if (data && data.valid) {
                     saveCode(code);
+                    refreshDownloadBtn();
                     msg.textContent = t('gate.ok'); msg.style.color = 'var(--ok)';
                     setTimeout(function(){ close(); if (onSuccess) onSuccess(); }, 250);
                     return;
                 }
                 clearCode();
+                refreshDownloadBtn();
                 var reason = (data && data.reason) || 'invalid';
                 var key = 'gate.invalid';
                 if (reason === 'expired') key = 'gate.expired';
@@ -167,6 +175,7 @@
             var data = await res.json().catch(function(){ return {}; });
             if (data && data.valid) { download(blob, name); return; }
             clearCode();
+            refreshDownloadBtn();
             var reason = (data && data.reason) || 'invalid';
             if (reason === 'left_channel') toast(t('gate.left'), true);
             else if (reason === 'expired') toast(t('gate.expired'), true);
@@ -333,12 +342,31 @@
             extra.innerHTML = note;
             meta.appendChild(extra);
         }
-        var dl = btn('<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 18v.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V18"/></svg> ' + t('pdf.download'), 'primary');
+        var dl = btn(downloadLabelHtml(), 'primary');
         dl.addEventListener('click', function () { if (state.result) gatedDownload(state.result.blob, state.result.name); });
         rb.appendChild(meta);
         rb.appendChild(dl);
+        refreshDownloadBtn();
         rb.hidden = false;
         toast(t('pdf.ready'));
+    }
+    function downloadLabelHtml() {
+        var needLock = state.tool === 'edit' && !getSavedCode();
+        return DOWN + (needLock ? LOCK : '') + ' ' + t('pdf.download');
+    }
+    function refreshDownloadBtn() {
+        var rb = $('resultBar');
+        if (!rb) return;
+        var dl = rb.querySelector('.btn.primary');
+        if (!dl) return;
+        dl.innerHTML = downloadLabelHtml();
+        if (state.tool === 'edit' && !getSavedCode()) {
+            dl.setAttribute('data-i18n-title', 'pro.download');
+            dl.title = t('pro.download');
+        } else {
+            dl.removeAttribute('data-i18n-title');
+            dl.removeAttribute('title');
+        }
     }
 
     /* ------------------------------------------------------- fayl qabul qilish */
@@ -1591,16 +1619,21 @@
         var grid = $('toolsGrid');
         grid.innerHTML = '';
         TOOLS.forEach(function (tool) {
-            var b = el('button', 'tool-card');
+            var b = el('button', 'tool-card' + (tool.pro ? ' pro' : ''));
             b.type = 'button';
             b.setAttribute('data-tool', tool.id);
             b.innerHTML = '<span class="tool-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + tool.i + '</svg></span>' +
-                '<span class="tool-copy"><b></b><span></span></span>' +
+                '<span class="tool-copy"><span class="tool-title-row"><b></b>' + (tool.pro ? proBadgeHtml() : '') + '</span><span></span></span>' +
                 '<span class="tool-arrow">' + ARROW + '</span>';
             var title = b.querySelector('b');
             title.setAttribute('data-i18n', tool.title);
             title.textContent = t(tool.title);
-            var desc = b.querySelector('.tool-copy > span');
+            if (tool.pro) {
+                var badge = b.querySelector('.pro-badge');
+                badge.title = t('pro.tooltip');
+                badge.querySelector('[data-i18n]').textContent = t('pro.badge');
+            }
+            var desc = b.querySelector('.tool-copy > span:not(.tool-title-row)');
             desc.setAttribute('data-i18n', tool.desc);
             desc.textContent = t(tool.desc);
             b.addEventListener('click', function () { openTool(tool.id); });
@@ -1616,6 +1649,7 @@
         var meta = TOOLS.filter(function (x) { return x.id === id; })[0];
         $('workTitle').setAttribute('data-i18n', meta.title);
         $('workTitle').textContent = t(meta.title);
+        $('workPro').hidden = !meta.pro;
         var body = $('workBody');
         body.innerHTML = '';
         addCommonTail(body);
@@ -1628,6 +1662,7 @@
         $('workspace').hidden = true;
         $('intro').hidden = false;
         $('toolsGrid').hidden = false;
+        $('workPro').hidden = true;
         $('workBody').innerHTML = '';
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
