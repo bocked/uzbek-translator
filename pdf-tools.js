@@ -1669,7 +1669,8 @@
                 showProgress(0, doc.numPages);
                 var paragraphs = [];
                 for (var n = 1; n <= doc.numPages; n++) {
-                    var tc = await doc.getPage(n).getTextContent();
+                    var page = await doc.getPage(n);
+                    var tc = await page.getTextContent();
                     var lines = [];
                     tc.items.forEach(function (it) {
                         if (!it.str || !it.str.trim()) return;
