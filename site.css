@@ -260,17 +260,19 @@ body{
 .view.active{display:block;animation:fade .2s ease}
 @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 
+/* ---------------------------------------------------------------- settings */
+.settings{position:relative;flex:0 0 auto}
+.settings .dl-menu{
+  right:0;left:auto;min-width:248px;padding:12px 14px;gap:14px;
+}
+
 /* ---------------------------------------------------------------- editor */
 .editor-card{padding:24px}
-.toolbar{
-  display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px;
-  padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid var(--line);
-}
 .switch.sm{font-size:13px;gap:8px}
 .switch.sm .track{width:38px;height:22px}
 .switch.sm .track::after{width:16px;height:16px}
 .switch.sm input:checked + .track::after{transform:translateX(16px)}
-.editor{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.editor{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pane{
   display:flex;flex-direction:column;min-width:0;
   border:1px solid var(--line);border-radius:13px;background:var(--surface);
@@ -299,8 +301,6 @@ body{
 .mini-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(59,108,232,.18)}
 .mini-btn.active{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-ink)}
 .mini-btn[disabled]{opacity:.45;cursor:not-allowed}
-.mini-btn.mono{font-size:12px;padding:5px 8px;letter-spacing:-.01em}
-.font-ctl{display:inline-flex;gap:4px}
 .icon-btn{
   width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;
   border:1px solid var(--line);border-radius:999px;
@@ -326,9 +326,10 @@ textarea, .diff-view{
 .diff-view[hidden]{display:none}
 .diff-wrap.diff-on > textarea{visibility:hidden}
 .diff-hl{
-  background:var(--brand-soft);color:var(--brand-ink);
-  border-radius:3px;padding:1px 0;box-shadow:0 0 0 1px var(--brand-line);
+  background:rgba(59,108,232,.14);color:inherit;
+  border-radius:3px;padding:1px 0;
 }
+:root[data-theme="dark"] .diff-hl{background:rgba(122,164,255,.24)}
 textarea::placeholder{color:var(--placeholder)}
 textarea[readonly]{background:var(--surface-2);color:var(--ink-2)}
 
@@ -353,10 +354,19 @@ textarea[readonly]{background:var(--surface-2);color:var(--ink-2)}
 .btn.primary .i{opacity:.9}
 .btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 .btn.sm{font-size:13px;padding:8px 12px;border-radius:9px}
+.btn.compact{padding:10px 12px}
+.btn.compact span{display:none}
+.btn.primary.pulse{animation:copyPulse 1.5s ease-out 1}
+@keyframes copyPulse{
+  0%{box-shadow:0 0 0 0 rgba(59,108,232,.42)}
+  60%{box-shadow:0 0 0 9px rgba(59,108,232,0)}
+  100%{box-shadow:0 0 0 0 rgba(59,108,232,0)}
+}
 .stats{
   font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;
   white-space:nowrap;margin-left:auto;
 }
+.stats[hidden]{display:none}
 .stats b{color:var(--ink);font-weight:600}
 .stats .ok{color:var(--ok);font-weight:600}
 
@@ -501,6 +511,17 @@ details .inner{padding-bottom:16px}
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* butun ekran drag & drop ko'rsatkichi */
+body.drag-over::after{
+  content:"Faylni shu yerga tashlang (.docx / .xlsx)";
+  position:fixed;inset:14px;z-index:150;
+  display:grid;place-items:center;
+  border:2px dashed var(--brand);border-radius:var(--radius);
+  background:rgba(238,243,254,.88);color:var(--brand-ink);
+  font-size:18px;font-weight:650;pointer-events:none;
+}
+:root[data-theme="dark"] body.drag-over::after{background:rgba(30,43,68,.9);color:var(--brand)}
+
 /* ---------------------------------------------------------------- footer */
 footer{
   border-top:1px solid var(--line);padding:24px;text-align:center;
@@ -573,23 +594,31 @@ footer .visits b{color:var(--ink-2);font-weight:600}
 
 /* ---------------------------------------------------------------- mobile */
 @media (max-width:820px){
-  .page{padding:32px 18px 48px}
+  .page{padding:32px 18px 56px}
   .head-in{padding:13px 18px}
   .head-note{display:none}
   .head-link span{display:none}
   .head-link{padding:8px}
   .intro{margin-bottom:24px}
   .letters{display:none}
-  .setup{padding:16px 18px}
+  .setup{padding:14px 16px}
   .setup-label{display:none}
-  .editor{grid-template-columns:1fr}
-  .editor-card{padding:16px}
-  .editor-foot{padding-top:16px;margin-top:16px}
-  .stats{margin-left:0;width:100%}
-  .toolbar{gap:10px 16px}
+  .editor{grid-template-columns:1fr;gap:10px}
+  .editor-card{padding:16px 16px 0}
+  .editor-foot{
+    position:sticky;bottom:0;z-index:15;
+    margin:14px -16px 0;padding:12px 16px;
+    background:var(--surface);border-top:1px solid var(--line);
+    border-radius:0 0 var(--radius) var(--radius);
+    box-shadow:0 -6px 18px -12px rgba(18,24,40,.28);
+  }
+  .actions{flex-wrap:nowrap;width:100%;gap:7px}
+  .actions .btn.primary{flex:1;justify-content:center}
+  .btn.compact{padding:10px 11px}
+  .stats{margin-left:0;width:100%;font-size:12px}
   .pane-head{gap:8px}
   .pane-tools{margin-left:0}
-  textarea{min-height:220px}
+  textarea,.diff-view{min-height:180px}
   .tabs{display:flex;width:100%}
   .tabs button{flex:1;justify-content:center;padding:10px 8px;font-size:14px}
   .tabs button .i{display:none}
@@ -598,9 +627,13 @@ footer .visits b{color:var(--ink-2);font-weight:600}
   .file .dl-group > .btn:first-child .i{display:none}
 }
 @media (max-width:480px){
+  .setup{flex-direction:row;align-items:center;gap:10px}
+  .setup-l{flex:1;min-width:0}
   .seg{width:100%}
-  .seg button{flex:1;padding:9px 6px;font-size:13px}
-  .setup{flex-direction:column;align-items:flex-start;gap:14px}
+  .seg button{flex:1;min-width:0;padding:9px 4px;font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
   .rules-card{padding:4px 14px 18px}
   .rules th,.rules td{padding:11px 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn.primary.pulse{animation:none}
 }

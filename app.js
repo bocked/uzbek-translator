@@ -18,11 +18,11 @@
 
     var KEY = {
         theme: 'yerlikoglon:theme:v1',
-        font: 'yerlikoglon:font:v1',
+        mode: 'yerlikoglon:mode:v1',
         text: 'yerlikoglon:textopts:v1',
         hist: 'yerlikoglon:history:v1'
     };
-    var FONT_MIN = 12, FONT_MAX = 24, FONT_STEP = 1.5;
+    var MODES = ['lotin', 'kirill', 'orqaga'];
 
     function storeGet(key, fallback) {
         try {
@@ -34,15 +34,14 @@
         try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ }
     }
 
-    var textOpts = storeGet(KEY.text, { apos: false, spaces: false }) || {};
-    var savedFont = Number(storeGet(KEY.font, 15.5));
+    var textOpts = storeGet(KEY.text, { links: true, apos: false, spaces: false }) || {};
+    var savedMode = storeGet(KEY.mode, 'lotin');
     var state = {
-        mode: 'lotin',
-        keepLinks: true,
+        mode: MODES.indexOf(savedMode) >= 0 ? savedMode : 'lotin',
+        keepLinks: textOpts.links !== false,
         aposFix: !!textOpts.apos,
         spacesFix: !!textOpts.spaces,
         theme: storeGet(KEY.theme, 'light') === 'dark' ? 'dark' : 'light',
-        font: (isFinite(savedFont) && savedFont >= FONT_MIN && savedFont <= FONT_MAX) ? savedFont : 15.5,
         diff: false
     };
     var fileItems = [];
@@ -50,7 +49,9 @@
     var zipTarget = 'yangi';
     var menuSeq = 0;
     var toastTimer = null;
+    var pulseTimer = null;
     var syncLock = false;
+    var justPasted = false;
 
     /* ------------------------------------------------------- matn tozalash */
     var APOS_ALL = /['\u2018\u2019\u02BB\u02BC\u0060\u00B4\u2032]/g;
@@ -150,14 +151,22 @@
                 : t('status.same'));
 
         $('srcCount').textContent = src.value.length + ' ' + t('unit.char');
+        $('stats').hidden = !src.value.trim();
 
         $('outHint').textContent = state.mode === 'orqaga' ? t('out.eski') : t('out.yangi');
+
+        if (justPasted) {
+            justPasted = false;
+            if (out) pulseCopy();
+        }
     }
 
     var debounce = null;
     function scheduleRefresh() {
         if (debounce) clearTimeout(debounce);
-        debounce = setTimeout(refresh, 50);
+        /* katta hujjatlarda brauzer qotib qolmasligi uchun */
+        var delay = $('src').value.length > 20000 ? 220 : 50;
+        debounce = setTimeout(function () { debounce = null; refresh(); }, delay);
     }
 
     /* --------------------------------------------------------------- toast */
@@ -167,6 +176,15 @@
         t.classList.add('show');
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+    }
+
+    function pulseCopy() {
+        var b = $('copyBtn');
+        b.classList.remove('pulse');
+        void b.offsetWidth;
+        b.classList.add('pulse');
+        if (pulseTimer) clearTimeout(pulseTimer);
+        pulseTimer = setTimeout(function () { b.classList.remove('pulse'); }, 1600);
     }
 
     /* ------------------------------------------------------------ yuklash */
@@ -596,16 +614,6 @@
         $('themeIcon').innerHTML = state.theme === 'dark' ? SUN_ICON : MOON_ICON;
     }
 
-    function applyFont() {
-        document.documentElement.style.setProperty('--editor-font', state.font + 'px');
-        Array.prototype.forEach.call(document.querySelectorAll('.font-down'), function (b) {
-            b.disabled = state.font <= FONT_MIN;
-        });
-        Array.prototype.forEach.call(document.querySelectorAll('.font-up'), function (b) {
-            b.disabled = state.font >= FONT_MAX;
-        });
-    }
-
     function setDiff(on, focus) {
         state.diff = on;
         var btn = $('diffBtn');
@@ -798,6 +806,7 @@
             var ta = $('src');
             ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end');
             ta.focus();
+            justPasted = true;
             refresh();
             toast(t('toast.pasted'));
         }).catch(function () {
@@ -819,33 +828,46 @@
     /* --------------------------------------------------------------- init */
     function init() {
         /* --- matn --- */
-        $('src').addEventListener('input', scheduleRefresh);
+        $('src').addEventListener('input', function (e) {
+            if (e && /^insertFromPaste/.test(e.inputType || '')) justPasted = true;
+            scheduleRefresh();
+        });
+
+        Array.prototype.forEach.call($('modeSeg').querySelectorAll('button[data-mode]'), function (b) {
+            b.classList.toggle('active', b.getAttribute('data-mode') === state.mode);
+        });
 
         $('modeSeg').addEventListener('click', function (e) {
             var btn = e.target.closest('button[data-mode]');
             if (!btn) return;
             state.mode = btn.getAttribute('data-mode');
+            storeSet(KEY.mode, state.mode);
             Array.prototype.forEach.call(this.querySelectorAll('button'), function (b) {
                 b.classList.toggle('active', b === btn);
             });
             refresh();
         });
 
-        $('optLinks').addEventListener('change', function () {
-            state.keepLinks = this.checked;
-            refresh();
+        $('settingsBtn').addEventListener('click', function (e) {
+            toggleMenu($('settingsMenu'), this, e);
         });
 
+        $('optLinks').checked = state.keepLinks;
         $('optApos').checked = state.aposFix;
         $('optSpaces').checked = state.spacesFix;
+        $('optLinks').addEventListener('change', function () {
+            state.keepLinks = this.checked;
+            storeSet(KEY.text, { links: state.keepLinks, apos: state.aposFix, spaces: state.spacesFix });
+            refresh();
+        });
         $('optApos').addEventListener('change', function () {
             state.aposFix = this.checked;
-            storeSet(KEY.text, { apos: state.aposFix, spaces: state.spacesFix });
+            storeSet(KEY.text, { links: state.keepLinks, apos: state.aposFix, spaces: state.spacesFix });
             refresh();
         });
         $('optSpaces').addEventListener('change', function () {
             state.spacesFix = this.checked;
-            storeSet(KEY.text, { apos: state.aposFix, spaces: state.spacesFix });
+            storeSet(KEY.text, { links: state.keepLinks, apos: state.aposFix, spaces: state.spacesFix });
             refresh();
         });
 
@@ -868,21 +890,6 @@
             $('dst').scrollTop = this.scrollTop;
             $('dst').scrollLeft = this.scrollLeft;
             syncLock = false;
-        });
-
-        Array.prototype.forEach.call(document.querySelectorAll('.font-down'), function (b) {
-            b.addEventListener('click', function () {
-                state.font = Math.max(FONT_MIN, state.font - FONT_STEP);
-                storeSet(KEY.font, state.font);
-                applyFont();
-            });
-        });
-        Array.prototype.forEach.call(document.querySelectorAll('.font-up'), function (b) {
-            b.addEventListener('click', function () {
-                state.font = Math.min(FONT_MAX, state.font + FONT_STEP);
-                storeSet(KEY.font, state.font);
-                applyFont();
-            });
         });
 
         $('themeBtn').addEventListener('click', function () {
@@ -985,10 +992,17 @@
         document.addEventListener('i18n:change', applyLanguage);
 
         document.addEventListener('click', function (e) {
-            if (!e.target.closest('.dl-group, .lang')) closeAllMenus();
+            if (!e.target.closest('.dl-group, .lang, .settings')) closeAllMenus();
         });
         document.addEventListener('keydown', function (e) {
             var k = (e.key || '').toLowerCase();
+
+            if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key === 'Enter') {
+                e.preventDefault();
+                if (debounce) { clearTimeout(debounce); debounce = null; refresh(); }
+                copyResult();
+                return;
+            }
 
             if (e.key === 'Escape') {
                 if ($('histModal').open) return;
@@ -1008,12 +1022,37 @@
             }
         });
 
-        /* brauzer faylni yangi oynada ochib yubormasin */
-        window.addEventListener('dragover', function (e) { e.preventDefault(); });
-        window.addEventListener('drop', function (e) { e.preventDefault(); });
+        /* butun ekran bo'ylab drag & drop (.docx / .xlsx) */
+        var dragDepth = 0;
+        function hasFiles(e) {
+            var dt = e.dataTransfer;
+            return !!(dt && dt.types && Array.prototype.indexOf.call(dt.types, 'Files') !== -1);
+        }
+        window.addEventListener('dragenter', function (e) {
+            if (!hasFiles(e)) return;
+            e.preventDefault();
+            dragDepth++;
+            document.body.classList.add('drag-over');
+        });
+        window.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            if (hasFiles(e)) document.body.classList.add('drag-over');
+        });
+        window.addEventListener('dragleave', function (e) {
+            if (!hasFiles(e)) return;
+            dragDepth = Math.max(0, dragDepth - 1);
+            if (!dragDepth) document.body.classList.remove('drag-over');
+        });
+        window.addEventListener('drop', function (e) {
+            e.preventDefault();
+            dragDepth = 0;
+            document.body.classList.remove('drag-over');
+            if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+            switchView('fayl');
+            addFiles(e.dataTransfer.files);
+        });
 
         applyTheme();
-        applyFont();
         setDiff(false);
         markCurrent($('zipMenu'), zipTarget);
         updateFileFoot();

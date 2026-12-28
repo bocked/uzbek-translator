@@ -6,9 +6,24 @@
 <title>Yangi o'zbek alifbosi — Tarjimon va fayl o'giruvchi</title>
 <!-- i18n.js title/meta ni ham yangilaydi -->
 <meta name="description" content="Matn, Word (.docx) va Excel (.xlsx) fayllarini yangi o'zbek alifbosiga (Ö ö, Ş ş, Ç ç, Ğ ğ) o'giradi. To'liq brauzerda, fayllar hech qayerga yuborilmaydi." data-i18n-content="meta.desc">
+<meta name="theme-color" content="#3b6ce8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Yangi o'zbek alifbosi">
+<meta property="og:locale" content="uz_UZ">
+<meta property="og:title" content="Yangi o'zbek alifbosi — Tarjimon va fayl o'giruvchi">
+<meta property="og:description" content="Matn, Word va Excel fayllarini yangi o'zbek alifbosiga (Ö Ş Ç Ğ) bir zumda o'giring. Hammasi brauzerda, fayllar hech qayerga yuborilmaydi.">
+<meta property="og:image" content="https://yerlikoglon.uz/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Yangi o'zbek alifbosi — Ö Ş Ç Ğ">
+<meta property="og:url" content="https://yerlikoglon.uz/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Yangi o'zbek alifbosi — Tarjimon va fayl o'giruvchi">
+<meta name="twitter:description" content="Matn, Word va Excel fayllarini yangi o'zbek alifbosiga (Ö Ş Ç Ğ) bir zumda o'giring. Hammasi brauzerda.">
+<meta name="twitter:image" content="https://yerlikoglon.uz/og-image.png">
 <link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%233b6ce8'/><text x='50' y='71' font-size='56' text-anchor='middle' fill='white' font-family='Arial'>Ş</text></svg>">
-<link rel="stylesheet" href="site.css?v=1">
+<link rel="stylesheet" href="site.css?v=2">
 </head>
 <body>
 
@@ -60,10 +75,6 @@
               data-i18n-aria="btn.history" data-i18n-title="btn.history">
         <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
       </button>
-      <span class="head-note">
-        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
-        <span data-i18n="head.note">Fayllar brauzerda qoladi</span>
-      </span>
       <div class="lang">
         <button type="button" class="lang-trigger" id="langBtn"
                 aria-haspopup="true" aria-expanded="false" aria-controls="langMenu"
@@ -122,11 +133,30 @@
         <button type="button" data-mode="orqaga" data-i18n="mode.orqaga">Yangi → Lotin</button>
       </div>
     </div>
-    <label class="switch">
-      <input type="checkbox" id="optLinks" checked>
-      <span class="track"></span>
-      <span data-i18n="opt.links">Havolalarni saqlash</span>
-    </label>
+    <div class="settings" id="settingsWrap">
+      <button type="button" class="icon-btn" id="settingsBtn"
+              aria-haspopup="true" aria-expanded="false" aria-controls="settingsMenu"
+              aria-label="Sozlamalar" title="Sozlamalar">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      </button>
+      <div class="dl-menu" id="settingsMenu" role="group" aria-label="Sozlamalar" hidden>
+        <label class="switch sm">
+          <input type="checkbox" id="optLinks" checked>
+          <span class="track"></span>
+          <span data-i18n="opt.links">Havolalarni saqlash</span>
+        </label>
+        <label class="switch sm">
+          <input type="checkbox" id="optApos">
+          <span class="track"></span>
+          <span data-i18n="opt.apos">Apostroflarni to'g'rilash</span>
+        </label>
+        <label class="switch sm">
+          <input type="checkbox" id="optSpaces">
+          <span class="track"></span>
+          <span data-i18n="opt.spaces">Bo'shliqlarni tozalash</span>
+        </label>
+      </div>
+    </div>
   </section>
 
   <nav class="tabs" role="tablist" aria-label="Bo'limlar" data-i18n-aria="tabs.aria">
@@ -147,19 +177,6 @@
   <!-- ================= MATN ================= -->
   <section class="view active" id="view-matn" role="tabpanel" aria-labelledby="tab-matn">
     <div class="card editor-card">
-      <div class="toolbar" role="group" data-i18n-aria="tools.aria">
-        <label class="switch sm">
-          <input type="checkbox" id="optApos">
-          <span class="track"></span>
-          <span data-i18n="opt.apos">Apostroflarni to'g'rilash</span>
-        </label>
-        <label class="switch sm">
-          <input type="checkbox" id="optSpaces">
-          <span class="track"></span>
-          <span data-i18n="opt.spaces">Bo'shliqlarni tozalash</span>
-        </label>
-      </div>
-
       <div class="editor">
         <div class="pane">
           <div class="pane-head">
@@ -170,12 +187,6 @@
             </div>
             <div class="pane-tools">
               <span class="pane-meta" id="srcCount">0 belgi</span>
-              <span class="font-ctl" role="group" data-i18n-aria="font.aria">
-                <button type="button" class="mini-btn mono font-down"
-                        data-i18n-aria="font.down" data-i18n-title="font.down">A−</button>
-                <button type="button" class="mini-btn mono font-up"
-                        data-i18n-aria="font.up" data-i18n-title="font.up">A+</button>
-              </span>
             </div>
           </div>
           <textarea id="src" spellcheck="false" placeholder="Matnni shu yerga yozing yoki qo'ying…" data-i18n-placeholder="ph.src"></textarea>
@@ -189,12 +200,6 @@
             </div>
             <div class="pane-tools">
               <span class="pane-meta brand" id="outHint">yangi alifbo</span>
-              <span class="font-ctl" role="group" data-i18n-aria="font.aria">
-                <button type="button" class="mini-btn mono font-down"
-                        data-i18n-aria="font.down" data-i18n-title="font.down">A−</button>
-                <button type="button" class="mini-btn mono font-up"
-                        data-i18n-aria="font.up" data-i18n-title="font.up">A+</button>
-              </span>
             </div>
           </div>
           <div class="diff-wrap">
@@ -211,15 +216,15 @@
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/></svg>
             <span data-i18n="btn.copy">Nusxa olish</span>
           </button>
-          <button type="button" class="btn" id="txtBtn" data-i18n-title="tip.txt">
+          <button type="button" class="btn compact" id="txtBtn" data-i18n-title="tip.txt" data-i18n-aria="btn.txt">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h5"/></svg>
             <span data-i18n="btn.txt">.txt yuklab olish</span>
           </button>
-          <button type="button" class="btn" id="swapBtn" data-i18n-title="tip.swap">
+          <button type="button" class="btn compact" id="swapBtn" data-i18n-title="tip.swap" data-i18n-aria="btn.swap">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V4"/><path d="m3 8 4-4 4 4"/><path d="M17 4v16"/><path d="m13 16 4 4 4-4"/></svg>
             <span data-i18n="btn.swap">Natijani manbaga</span>
           </button>
-          <button type="button" class="btn" id="clearBtn" data-i18n-title="tip.clear">
+          <button type="button" class="btn compact" id="clearBtn" data-i18n-title="tip.clear" data-i18n-aria="btn.clear">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="m6 7 1 12.4A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.6L18 7"/><path d="M10 11v6M14 11v6"/></svg>
             <span data-i18n="btn.clear">Tozalash</span>
           </button>
@@ -365,7 +370,7 @@
 <script src="zip-lite.js"></script>
 <script src="convert.js"></script>
 <script src="i18n.js?v=8"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 <script src="effects.js"></script>
 <script src="visits.js"></script>
 <!-- Yandex.Metrika counter -->
