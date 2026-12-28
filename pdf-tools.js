@@ -959,7 +959,8 @@
         var pageMeta = {};/* pageNo -> {w,h,scale,bg} in canvas px */
         var selected = null;
         var editingId = null;
-        var stage = null, layer = null, canvas = null;
+        var stage = null, layer = null, canvas = null, baseCanvas = null;
+        var measureCtx = null;
         var mode = 'editText'; /* editText | add */
         var pageSel = document.createElement('select');
 
@@ -1039,7 +1040,7 @@
                     var gap = cur ? (p.x - (cur.x + cur.w)) : 0;
                     var sameFont = cur && detectFontKind(cur.fontName) === detectFontKind(p.fontName);
                     if (!cur || gap > Math.max(18, ln.h*1.2) || !sameFont) {
-                        cur = { id: n+'-'+li+'-'+out.length+'-'+Math.random().toString(36).slice(2,7), x:p.x, top:p.top, w:p.w, h:p.h, y:ln.y, text:p.str, fontName:p.fontName, fontKind:detectFontKind(p.fontName), fontSize:Math.max(8, Math.round(ln.h*0.92/scale)) };
+                        cur = { id: n+'-'+li+'-'+out.length+'-'+Math.random().toString(36).slice(2,7), x:p.x, top:p.top, w:p.w, h:p.h, y:ln.y, baseline:ln.y, text:p.str, fontName:p.fontName, fontKind:detectFontKind(p.fontName), fontSize:Math.max(6, Math.round((ln.h/scale)*10)/10) };
                         out.push(cur);
                     } else {
                         var join = (gap > Math.max(2, ln.h*0.25)) ? ' ' : '';
@@ -1188,12 +1189,13 @@
 
         function sampleBg(x,y,w,h) {
             try {
-                var ctx = canvas.getContext('2d');
+                var src = baseCanvas || canvas;
+                var ctx = src.getContext('2d');
                 // sample a few points around the block (prefer outside-left/top) to get background
                 var pts = [[x-2,y+h/2],[x+w+2,y+h/2],[x+w/2,y-2],[x+w/2,y+h+2],[x-2,y-2]];
                 for (var i=0;i<pts.length;i++){
-                    var px=Math.round(Math.min(canvas.width-1,Math.max(0,pts[i][0])));
-                    var py=Math.round(Math.min(canvas.height-1,Math.max(0,pts[i][1])));
+                    var px=Math.round(Math.min(src.width-1,Math.max(0,pts[i][0])));
+                    var py=Math.round(Math.min(src.height-1,Math.max(0,pts[i][1])));
                     var d = ctx.getImageData(px,py,1,1).data;
                     // if not too dark/ink-like, use it
                     var bright = (d[0]+d[1]+d[2])/3;
@@ -1206,10 +1208,11 @@
         }
         function sampleInk(b) {
             try {
-                var ctx = canvas.getContext('2d');
+                var src = baseCanvas || canvas;
+                var ctx = src.getContext('2d');
                 var x = Math.max(0, Math.round(b.x)), y = Math.max(0, Math.round(b.top));
-                var w = Math.max(1, Math.min(canvas.width - x, Math.round(b.w)));
-                var h = Math.max(1, Math.min(canvas.height - y, Math.round(b.h)));
+                var w = Math.max(1, Math.min(src.width - x, Math.round(b.w)));
+                var h = Math.max(1, Math.min(src.height - y, Math.round(b.h)));
                 var d = ctx.getImageData(x, y, w, h).data;
                 var best = null, bestScore = -1;
                 for (var i = 0; i < d.length; i += 16) { /* har 4-piksel */
@@ -1226,9 +1229,44 @@
         function getEdit(n, b) {
             var em = edits[n] || (edits[n] = {});
             if (!em[b.id]) {
-                em[b.id] = { text: b.text, fontKind: b.fontKind || 'sans', size: b.fontSize || 14, color: sampleInk(b), bold: /bold/i.test(b.fontName||''), italic: /italic|oblique/i.test(b.fontName||''), align:'left', bg: sampleBg(b.x,b.top,b.w,b.h) };
+                var pad = Math.max(1, b.h * 0.12);
+                em[b.id] = {
+                    text: b.text,
+                    fontKind: b.fontKind || 'sans',
+                    size: b.fontSize || 12,
+                    color: sampleInk(b),
+                    bold: /bold|black|heavy|semibold/i.test(b.fontName||''),
+                    italic: /italic|oblique/i.test(b.fontName||''),
+                    align: 'left',
+                    bg: sampleBg(b.x, b.top, b.w, b.h),
+                    pad: pad,
+                    w: Math.max(20, b.w + pad*2),
+                    h: Math.max(12, b.h + pad*2)
+                };
             }
             return em[b.id];
+        }
+        function coverRect(b, e) {
+            var pad = e.pad != null ? e.pad : Math.max(1, b.h * 0.12);
+            return {
+                x: b.x - pad, y: b.top - pad, pad: pad,
+                w: e.w || (b.w + pad*2),
+                h: e.h || (b.h + pad*2)
+            };
+        }
+        function paintCover(ctx, b, e) {
+            var r = coverRect(b, e);
+            ctx.save();
+            ctx.fillStyle = e.bg || '#ffffff';
+            ctx.fillRect(r.x, r.y, r.w, r.h);
+            ctx.restore();
+        }
+        function paintCanvas() {
+            if (!baseCanvas) return;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(baseCanvas, 0, 0);
+            var a = activeEdit();
+            if (a) paintCover(ctx, a.block, a.edit);
         }
         function activeEdit() {
             if (!editingId) return null;
@@ -1252,9 +1290,8 @@
             a.edit.bold = tbBold.getAttribute('aria-pressed') === 'true';
             a.edit.italic = tbItalic.getAttribute('aria-pressed') === 'true';
             a.edit.align = tbAlign.value;
-            // live update DOM
-            var elBox = layer.querySelector('[data-edit-id="'+CSS.escape(a.block.id)+'"]');
-            if (elBox) { var ta = elBox.querySelector('textarea'); if (ta) { applyTextStyle(ta, a.edit); fitBoxToText(a.block, ta); } }
+            // qayta chizish: birlik qoplama, font va kenglik sinxron qoladi
+            drawStage();
         }
 
         function push(obj) { if (!items[pageNo]) items[pageNo] = []; items[pageNo].push(obj); selected = obj; editingId=null; drawStage(); }
@@ -1266,13 +1303,33 @@
             node.style.fontWeight = ed.bold ? '700' : '400';
             node.style.fontStyle = ed.italic ? 'italic' : 'normal';
             node.style.textAlign = ed.align || 'left';
-            node.style.lineHeight = '1.2';
+            node.style.lineHeight = '1';
+            node.style.whiteSpace = 'nowrap';
         }
-        function fitBoxToText(block, ta) {
-            ta.style.height = 'auto';
-            var h = Math.max(block.h, ta.scrollHeight);
-            ta.style.height = h + 'px';
-            var box = ta.parentNode; box.style.height = h + 'px';
+        function measureTextWidth(text, ed) {
+            if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+            var px = Math.max(8, ed.size * 2);
+            measureCtx.font = (ed.italic ? 'italic ' : '') + (ed.bold ? '700 ' : '400 ') + px + 'px ' + fontCss(ed.fontKind);
+            return measureCtx.measureText(String(text == null ? '' : text) || ' ').width;
+        }
+        function fitEditBox(b, e, inp, box) {
+            var pad = e.pad != null ? e.pad : Math.max(1, b.h * 0.12);
+            var fontPx = Math.max(8, e.size * 2);
+            var minW = Math.max(b.w + pad*2 + 16, 40);
+            var minH = Math.max(b.h + pad*2, fontPx * 1.25 + pad*2);
+            var measuredW = Math.ceil(measureTextWidth(e.text, e)) + pad*2 + 28;
+            var wantW = Math.max(e.resizedW ? e.w : 0, measuredW, minW);
+            var wantH = Math.max(e.resizedH ? e.h : 0, minH);
+            e.w = Math.min(Math.max(minW, canvas.width - (b.x - pad)), wantW);
+            e.h = Math.min(Math.max(minH, canvas.height - (b.top - pad)), wantH);
+            box.style.left = (b.x - pad) + 'px';
+            box.style.top = (b.top - pad) + 'px';
+            box.style.width = e.w + 'px';
+            box.style.height = e.h + 'px';
+            box.style.background = e.bg || '#fff';
+            box.style.padding = pad + 'px';
+            inp.style.width = Math.max(20, e.w - pad*2 - 2) + 'px';
+            inp.style.height = Math.max(12, e.h - pad*2 - 2) + 'px';
         }
 
         async function renderEditedPage(n, arr, ed) {
@@ -1283,24 +1340,24 @@
             var vp1 = pgObj.getViewport({ scale: 1 });
             pageMeta[n] = { w:c.width, h:c.height, wPt: vp1.width, hPt: vp1.height, scale:SCALE };
             var bks = await detectBlocks(n);
-            // cover and redraw edited blocks
+            // faqat tahrirlangan bloklarni yopib, bir qatorli yangi matnni aynan joyiga chizish
             bks.forEach(function(b){
                 var e = ed[b.id]; if (!e) return;
-                // cover original area with white (safe default; preserves "o'zgartirilgani bilinmasin" on typical docs)
-                var pad = Math.max(1, b.h * 0.12);
-                ctx.save();
-                ctx.fillStyle = e.bg || '#ffffff';
-                ctx.fillRect(b.x - pad, b.top - pad, b.w + pad*2, b.h + pad*2);
-                // draw new text
-                ctx.fillStyle = e.color || '#111111';
+                var r = coverRect(b, e);
                 var fontPx = Math.max(8, (e.size || b.fontSize || 12) * SCALE);
+                var innerW = Math.max(1, r.w - r.pad*2);
+                ctx.save();
+                ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+                ctx.fillStyle = e.bg || '#ffffff';
+                ctx.fillRect(r.x, r.y, r.w, r.h);
+                ctx.fillStyle = e.color || '#111111';
                 ctx.font = (e.italic ? 'italic ' : '') + (e.bold ? '700 ' : '400 ') + fontPx + 'px ' + fontCss(e.fontKind);
-                ctx.textBaseline = 'top';
+                ctx.textBaseline = 'alphabetic';
                 var tx = b.x;
-                if (e.align === 'center') { ctx.textAlign='center'; tx = b.x + b.w/2; }
-                else if (e.align === 'right') { ctx.textAlign='right'; tx = b.x + b.w; }
+                if (e.align === 'center') { ctx.textAlign='center'; tx = b.x + innerW/2; }
+                else if (e.align === 'right') { ctx.textAlign='right'; tx = b.x + innerW; }
                 else { ctx.textAlign='left'; tx = b.x; }
-                wrapText(ctx, String(e.text||''), tx, b.top, b.w, fontPx*1.2);
+                ctx.fillText(String(e.text == null ? '' : e.text), tx, b.baseline != null ? b.baseline : (b.top + b.h), innerW);
                 ctx.restore();
             });
             // overlay items
@@ -1343,15 +1400,16 @@
         async function drawStage() {
             if (!stage || !doc) return;
             var SCALE = 2;
-            // render base page
+            // asl PDF sahifasi — 100% toza, hech qanday qayta chizish yo'q
             var r = await renderPage(doc, pageNo, SCALE);
-            canvas.width = r.canvas.width; canvas.height = r.canvas.height;
+            if (!baseCanvas) baseCanvas = document.createElement('canvas');
+            baseCanvas.width = r.canvas.width; baseCanvas.height = r.canvas.height;
+            baseCanvas.getContext('2d').drawImage(r.canvas, 0, 0);
+            canvas.width = baseCanvas.width; canvas.height = baseCanvas.height;
             stage.style.width = canvas.width + 'px';
             stage.style.minWidth = canvas.width + 'px';
             layer.style.width = canvas.width + 'px';
             layer.style.height = canvas.height + 'px';
-            var ctx = canvas.getContext('2d');
-            ctx.drawImage(r.canvas, 0, 0);
             var pgObj = await doc.getPage(pageNo);
             var vp1 = pgObj.getViewport({ scale: 1 });
             pageMeta[pageNo] = { w:canvas.width, h:canvas.height, wPt: vp1.width, hPt: vp1.height, scale:SCALE };
@@ -1359,33 +1417,45 @@
             // detect text blocks
             var bks = [];
             try { bks = await detectBlocks(pageNo); } catch(e) { bks = []; }
-
-            // apply edited overlays onto canvas for preview (cover original; textarea shows edited text)
-            var ed = edits[pageNo] || {};
-            bks.forEach(function(b){ var e = ed[b.id]; if(!e) return; var pad=Math.max(1,b.h*0.12); ctx.save(); ctx.fillStyle=e.bg||'#ffffff'; ctx.fillRect(b.x-pad,b.top-pad,b.w+pad*2,b.h+pad*2); ctx.restore(); });
             var arr = items[pageNo] || [];
-            for (var k=0;k<arr.length;k++) await drawItem(ctx, arr[k], canvas.width, canvas.height, SCALE);
 
-            // build interactive layer
+            paintCanvas();
             layer.innerHTML = '';
 
-            // editable detected text blocks
+            // shaffof interaktiv matn qatlami: faqat bosilgan blok ochiladi
             if (mode === 'editText') {
                 bks.forEach(function(b){
                     var e = getEdit(pageNo, b);
+                    var pad = e.pad != null ? e.pad : Math.max(1, b.h * 0.12);
                     var box = el('div','text-block' + (editingId===b.id?' editing':''));
-                    box.style.left = b.x + 'px'; box.style.top = b.top + 'px'; box.style.width = Math.max(20,b.w) + 'px'; box.style.minHeight = b.h + 'px';
+                    box.style.left = (b.x - pad) + 'px';
+                    box.style.top = (b.top - pad) + 'px';
+                    box.style.minWidth = Math.max(20, b.w + pad*2) + 'px';
+                    box.style.minHeight = Math.max(12, b.h + pad*2) + 'px';
                     box.setAttribute('data-edit-id', b.id);
-                    var ta = document.createElement('textarea');
-                    ta.className = 'text-edit';
-                    ta.value = e.text;
-                    applyTextStyle(ta, e);
-                    ta.style.height = Math.max(b.h, e.size*2*1.2) + 'px';
-                    ta.addEventListener('focus', function(){ editingId=b.id; selected=null; syncToolbar(); Array.prototype.forEach.call(layer.querySelectorAll('.text-block'),function(n){n.classList.remove('editing');}); box.classList.add('editing'); });
-                    ta.addEventListener('input', function(){ e.text = ta.value; fitBoxToText(b, ta); });
-                    ta.addEventListener('pointerdown', function(ev){ ev.stopPropagation(); });
-                    box.addEventListener('pointerdown', function(ev){ ev.stopPropagation(); editingId=b.id; selected=null; syncToolbar(); ta.focus(); Array.prototype.forEach.call(layer.querySelectorAll('.text-block'),function(n){n.classList.remove('editing');}); box.classList.add('editing'); });
-                    box.appendChild(ta);
+                    var inp = null;
+                    if (editingId === b.id) {
+                        inp = document.createElement('input');
+                        inp.type = 'text'; inp.className = 'text-edit';
+                        inp.value = e.text;
+                        inp.setAttribute('spellcheck', 'false');
+                        applyTextStyle(inp, e);
+                        inp.addEventListener('pointerdown', function(ev){ ev.stopPropagation(); });
+                        inp.addEventListener('input', function(){ e.text = inp.value; fitEditBox(b, e, inp, box); paintCanvas(); });
+                        inp.addEventListener('keydown', function(ev){
+                            if (ev.key === 'Escape' || ev.key === 'Enter') { ev.preventDefault(); editingId = null; drawStage(); }
+                        });
+                        box.appendChild(inp);
+                        var hnd = el('div','text-resize');
+                        hnd.addEventListener('pointerdown', function(ev){ ev.stopPropagation(); ev.preventDefault(); startTextResize(ev, b, e, inp, box); });
+                        box.appendChild(hnd);
+                        fitEditBox(b, e, inp, box);
+                    }
+                    box.addEventListener('pointerdown', function(ev){
+                        ev.stopPropagation();
+                        if (editingId === b.id) return;
+                        editingId = b.id; selected = null; syncToolbar(); drawStage();
+                    });
                     layer.appendChild(box);
                 });
                 if (!bks.length) {
@@ -1393,7 +1463,7 @@
                 }
             }
 
-            // overlay items (draggable)
+            // overlay items (draggable) — faqat DOM da ko'rinadi, canvasga qayta chizilmaydi
             arr.forEach(function (it) {
                 var d = el('div', 'stage-el' + (selected === it ? ' sel' : ''));
                 d.style.left = (it.x * 100) + '%'; d.style.top = (it.y * 100) + '%'; d.style.width = (it.w * 100) + '%'; d.style.height = (it.h * 100) + '%';
@@ -1417,7 +1487,33 @@
                 });
             });
 
-            if (editingId) syncToolbar();
+            if (editingId) {
+                syncToolbar();
+                var activeInp = layer.querySelector('.text-edit');
+                if (activeInp) { activeInp.focus(); activeInp.select(); }
+            }
+        }
+        function startTextResize(ev, b, e, inp, box) {
+            var pad = e.pad != null ? e.pad : Math.max(1, b.h * 0.12);
+            var fontPx = Math.max(8, e.size * 2);
+            var minW = Math.max(b.w + pad*2 + 16, 40);
+            var minH = Math.max(b.h + pad*2, fontPx * 1.25 + pad*2);
+            var maxW = Math.max(minW, canvas.width - (b.x - pad));
+            var maxH = Math.max(minH, canvas.height - (b.top - pad));
+            var sx = ev.clientX, sy = ev.clientY, ow = e.w, oh = e.h;
+            box.setPointerCapture(ev.pointerId);
+            function move(mv) {
+                e.w = Math.max(minW, Math.min(maxW, ow + (mv.clientX - sx)));
+                e.h = Math.max(minH, Math.min(maxH, oh + (mv.clientY - sy)));
+                e.resizedW = true; e.resizedH = true;
+                box.style.width = e.w + 'px'; box.style.height = e.h + 'px';
+                inp.style.width = Math.max(20, e.w - pad*2 - 2) + 'px';
+                inp.style.height = Math.max(12, e.h - pad*2 - 2) + 'px';
+                paintCanvas();
+            }
+            function up() { box.removeEventListener('pointermove', move); box.removeEventListener('pointerup', up); }
+            box.addEventListener('pointermove', move);
+            box.addEventListener('pointerup', up);
         }
 
         function startDrag(e, d, it, layerEl) {
