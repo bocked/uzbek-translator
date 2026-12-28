@@ -818,34 +818,119 @@
     /* ============================================= 7. EDIT / ANNOTATE (2x) */
     function toolEdit(body) {
         var file = null, doc = null, pageNo = 1;
-        var items = {}; /* pageNo -> [{type,x,y,w,h,...}] normalized 0..1 */
+        var items = {};   /* pageNo -> overlay items [{type,x,y,w,h,...}] normalized 0..1 */
+        var edits = {};   /* pageNo -> { [id]: {text,font,size,color,bold,italic,align} } */
+        var blocks = {};  /* pageNo -> detected text blocks */
+        var pageMeta = {};/* pageNo -> {w,h,scale,bg} in canvas px */
         var selected = null;
+        var editingId = null;
         var stage = null, layer = null, canvas = null;
+        var mode = 'editText'; /* editText | add */
         var pageSel = document.createElement('select');
-        var textInp = document.createElement('input');
-        textInp.type = 'text'; textInp.value = 'NUSXA';
-        var sizeInp = document.createElement('input');
-        sizeInp.type = 'number'; sizeInp.min = '8'; sizeInp.max = '96'; sizeInp.value = '22';
-        var colorInp = document.createElement('input');
-        colorInp.type = 'color'; colorInp.value = '#c2453a';
-        var stampInput = document.createElement('input');
-        stampInput.type = 'file'; stampInput.accept = 'image/png'; stampInput.hidden = true;
+
+        /* overlay controls */
+        var textInp = document.createElement('input'); textInp.type='text'; textInp.value='NUSXA';
+        var sizeInp = document.createElement('input'); sizeInp.type='number'; sizeInp.min='8'; sizeInp.max='96'; sizeInp.value='22';
+        var colorInp = document.createElement('input'); colorInp.type='color'; colorInp.value='#c2453a';
+        var stampInput = document.createElement('input'); stampInput.type='file'; stampInput.accept='image/png,image/jpeg,image/webp'; stampInput.hidden=true;
+
+        /* edit toolbar */
+        var tbFont = select([['serif','Times New Roman / Serif'],['sans','Arial / Sans'],['mono','Courier / Mono']], 'sans');
+        var tbSize = document.createElement('input'); tbSize.type='number'; tbSize.min='6'; tbSize.max='120'; tbSize.value='14'; tbSize.style.width='76px';
+        var tbColor = document.createElement('input'); tbColor.type='color'; tbColor.value='#111111';
+        var tbBold = btn('<b>B</b>','sm'); tbBold.setAttribute('aria-pressed','false');
+        var tbItalic = btn('<i>I</i>','sm'); tbItalic.setAttribute('aria-pressed','false');
+        var tbAlign = select([[ 'left','', 'edit.alignL'],['center','', 'edit.alignC'],['right','', 'edit.alignR']], 'left');
+        var tbApply = btn(t('edit.apply'),'primary sm');
+        tbApply.setAttribute('data-i18n','edit.apply');
+        var toolbar = null;
 
         body.appendChild(makeDrop(['.pdf'], false, async function (files) {
             await run(async function () {
                 guardLibs();
                 file = files[0]; doc = await loadPdf(file);
-                items = {}; selected = null; pageNo = 1;
+                items = {}; edits = {}; blocks = {}; pageMeta = {}; selected = null; editingId = null; pageNo = 1; mode='editText';
                 drawWork();
+                await drawStage();
             });
         }));
+
+        function fontCss(kind) {
+            if (kind === 'serif') return '"Times New Roman", Times, "Noto Serif", serif';
+            if (kind === 'mono') return '"Courier New", Courier, monospace';
+            return 'Arial, Helvetica, "Noto Sans", "DejaVu Sans", sans-serif';
+        }
+        function detectFontKind(fontName) {
+            var n = String(fontName || '').toLowerCase();
+            if (/sans|arial|helvetica|dejavu|calibri|verdana|tahoma/.test(n)) return 'sans';
+            if (/courier|mono|consol/.test(n)) return 'mono';
+            if (/times|serif|roman|cambria|georgia/.test(n)) return 'serif';
+            return 'sans';
+        }
+        function normalizeSpaces(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+
+        async function detectBlocks(n) {
+            if (blocks[n]) return blocks[n];
+            var pg = await doc.getPage(n);
+            var scale = 2;
+            var vp = pg.getViewport({ scale: scale });
+            var tc = await pg.getTextContent();
+            var styles = tc.styles || {};
+            var itemsTc = (tc.items || []).filter(function(it){ return it.str && String(it.str).replace(/\s/g,'').length; });
+            // group by line (y proximity)
+            var lines = [];
+            itemsTc.forEach(function(it){
+                var tr = window.pdfjsLib.Util.transform(vp.transform, it.transform);
+                var x = tr[4];
+                var y = tr[5];
+                var h = Math.max(2, Math.hypot(tr[2], tr[3]));
+                var w = (it.width || 0) * scale;
+                if (!w) w = Math.max(h*0.5, String(it.str).length * h * 0.5);
+                var top = y - h;
+                var line = null;
+                for (var i=0;i<lines.length;i++) { if (Math.abs(lines[i].y - y) <= Math.max(3, h*0.45)) { line = lines[i]; break; } }
+                if (!line) { line = {y:y, h:h, parts:[]}; lines.push(line); }
+                line.h = Math.max(line.h, h);
+                var fn = (it.fontName && styles[it.fontName] && styles[it.fontName].fontFamily) ? styles[it.fontName].fontFamily : (it.fontName || '');
+                line.parts.push({x:x, top:top, w:w, h:h, str:String(it.str), fontName: fn});
+            });
+            lines.forEach(function(ln){ ln.parts.sort(function(a,b){return a.x-b.x;}); });
+            lines.sort(function(a,b){ return (a.parts[0].top - b.parts[0].top); });
+            // merge adjacent parts into blocks
+            var out = [];
+            lines.forEach(function(ln, li){
+                var cur = null;
+                ln.parts.forEach(function(p){
+                    var gap = cur ? (p.x - (cur.x + cur.w)) : 0;
+                    var sameFont = cur && detectFontKind(cur.fontName) === detectFontKind(p.fontName);
+                    if (!cur || gap > Math.max(18, ln.h*1.2) || !sameFont) {
+                        cur = { id: n+'-'+li+'-'+out.length+'-'+Math.random().toString(36).slice(2,7), x:p.x, top:p.top, w:p.w, h:p.h, y:ln.y, text:p.str, fontName:p.fontName, fontKind:detectFontKind(p.fontName), fontSize:Math.max(8, Math.round(ln.h*0.92/scale)) };
+                        out.push(cur);
+                    } else {
+                        var join = (gap > Math.max(2, ln.h*0.25)) ? ' ' : '';
+                        cur.text += join + p.str;
+                        var right = Math.max(cur.x+cur.w, p.x+p.w);
+                        cur.w = right - cur.x;
+                        cur.h = Math.max(cur.h, p.h);
+                        cur.top = Math.min(cur.top, p.top);
+                    }
+                });
+            });
+            // normalize text
+            out.forEach(function(b){ b.text = normalizeSpaces(b.text); });
+            blocks[n] = out.filter(function(b){ return b.text; });
+            return blocks[n];
+        }
 
         function drawWork() {
             if (!doc) return;
             var old = body.querySelector('.edit-work');
             if (old) old.remove();
             var wrap = el('div', 'edit-work');
-            var opts = el('div', 'opts');
+
+            var modeRow = el('div', 'opts');
+            var modeSel = select([['editText','', 'edit.mode.edit'],['add','', 'edit.mode.add']], mode);
+            modeRow.appendChild(field('tool.edit', modeSel));
             pageSel.innerHTML = '';
             for (var i = 1; i <= doc.numPages; i++) {
                 var op = document.createElement('option');
@@ -853,24 +938,43 @@
                 pageSel.appendChild(op);
             }
             pageSel.value = String(pageNo);
-            opts.appendChild(field('edit.page', pageSel));
+            modeRow.appendChild(field('edit.page', pageSel));
+            wrap.appendChild(modeRow);
+
+            var hintKey = mode === 'editText' ? 'edit.editHint' : 'edit.hint';
+            var hint = el('p', 'section-note', t(hintKey));
+            hint.id = 'editModeHint';
+            hint.setAttribute('data-i18n', hintKey);
+            wrap.appendChild(hint);
+
+            toolbar = el('div', 'opts-row');
+            toolbar.id = 'editToolbar';
+            toolbar.style.display = mode === 'editText' ? 'flex' : 'none';
+            toolbar.appendChild(field('edit.font', tbFont));
+            toolbar.appendChild(field('edit.textSize', tbSize));
+            toolbar.appendChild(field('edit.color', tbColor));
+            var fmt = el('div','field'); fmt.appendChild(el('label','', ' '));
+            var fmtRow = el('div','opts-row'); fmtRow.style.marginTop='0';
+            fmtRow.appendChild(tbBold); fmtRow.appendChild(tbItalic); fmtRow.appendChild(tbAlign); fmtRow.appendChild(tbApply);
+            fmt.appendChild(fmtRow); toolbar.appendChild(fmt);
+            wrap.appendChild(toolbar);
+
+            var opts = el('div', 'opts');
             var addText = btn(t('edit.addText'), 'sm');
             var addWhite = btn(t('edit.whiteout'), 'sm');
             var addStamp = btn(t('edit.addStamp'), 'sm');
             var delSel = btn(t('edit.deleteSel'), 'sm');
             var reset = btn(t('edit.reset'), 'sm');
-            opts.appendChild(addText); opts.appendChild(addStamp); opts.appendChild(addWhite);
-            opts.appendChild(delSel); opts.appendChild(reset);
+            opts.appendChild(addText); opts.appendChild(addStamp); opts.appendChild(addWhite); opts.appendChild(delSel); opts.appendChild(reset);
+            wrap.appendChild(opts);
 
             var trow = el('div', 'opts-row');
-            var f1 = field('edit.textVal', textInp);
-            var f2 = field('edit.textSize', sizeInp);
-            var f3 = field('edit.color', colorInp);
-            trow.appendChild(f1); trow.appendChild(f2); trow.appendChild(f3);
-            wrap.appendChild(opts);
+            trow.id = 'overlayRow';
+            trow.style.display = mode === 'add' ? 'flex' : 'none';
+            trow.appendChild(field('edit.textVal', textInp));
+            trow.appendChild(field('edit.textSize', sizeInp));
+            trow.appendChild(field('edit.color', colorInp));
             wrap.appendChild(trow);
-            var hint = el('p', 'section-note', t('edit.hint'));
-            wrap.appendChild(hint);
 
             var stageWrap = el('div', 'stage-wrap');
             stage = el('div', 'stage');
@@ -888,43 +992,40 @@
             wrap.appendChild(acts);
             body.appendChild(wrap);
 
-            pageSel.addEventListener('change', function () {
-                pageNo = Number(pageSel.value); selected = null; drawStage();
-            });
+            modeSel.addEventListener('change', function(){ mode = modeSel.value; editingId=null; selected=null; drawWork(); drawStage(); });
+            pageSel.addEventListener('change', function () { pageNo = Number(pageSel.value); selected = null; editingId = null; drawStage(); });
             addText.addEventListener('click', function () {
+                mode = 'add'; modeSel.value='add'; drawWork();
                 var txt = textInp.value || ' ';
                 var sz = Math.max(8, Math.min(96, Number(sizeInp.value) || 22));
                 var w = Math.min(0.8, Math.max(0.12, txt.length * sz * 0.62 / 595));
                 var h = Math.max(0.04, sz * 1.6 / 842);
-                push({ type: 'text', x: 0.1, y: 0.1, w: w, h: h, text: txt, size: sz, color: colorInp.value });
+                push({ type: 'text', x: 0.1, y: 0.1, w: w, h: h, text: txt, size: sz, color: colorInp.value, fontKind: tbFont.value || 'sans', bold:false, italic:false, align:'left' });
             });
-            addWhite.addEventListener('click', function () {
-                push({ type: 'white', x: 0.1, y: 0.1, w: 0.28, h: 0.06 });
-            });
+            addWhite.addEventListener('click', function () { mode='add'; modeSel.value='add'; drawWork(); push({ type: 'white', x: 0.1, y: 0.1, w: 0.28, h: 0.06 }); });
             addStamp.addEventListener('click', function () { stampInput.click(); });
             stampInput.addEventListener('change', function () {
-                var f = this.files && this.files[0];
-                this.value = '';
-                if (!f) return;
+                var f = this.files && this.files[0]; this.value=''; if (!f) return;
                 var reader = new FileReader();
-                reader.onload = function () {
-                    push({ type: 'stamp', x: 0.65, y: 0.72, w: 0.22, h: 0.22, src: String(reader.result) });
-                };
+                reader.onload = function () { mode='add'; modeSel.value='add'; drawWork(); push({ type: 'stamp', x: 0.65, y: 0.72, w: 0.22, h: 0.22, src: String(reader.result) }); };
                 reader.readAsDataURL(f);
             });
             delSel.addEventListener('click', function () {
+                if (editingId) { var em = edits[pageNo] || {}; delete em[editingId]; edits[pageNo]=em; editingId=null; drawStage(); return; }
                 if (!selected) return;
-                var arr = items[pageNo] || [];
-                var idx = arr.indexOf(selected);
-                if (idx !== -1) arr.splice(idx, 1);
+                var arr = items[pageNo] || []; var idx = arr.indexOf(selected); if (idx !== -1) arr.splice(idx, 1);
                 selected = null; drawStage();
             });
-            reset.addEventListener('click', function () {
-                items = {}; selected = null; drawStage(); toast(t('edit.reset'));
-            });
+            reset.addEventListener('click', function () { items = {}; edits = {}; selected = null; editingId=null; drawStage(); toast(t('edit.reset')); });
             stage.addEventListener('pointerdown', function (e) {
-                if (e.target === stage || e.target === canvas || e.target === layer) { selected = null; drawStage(); }
+                if (e.target === stage || e.target === canvas || e.target === layer) { selected = null; editingId=null; drawStage(); }
             });
+
+            tbBold.addEventListener('click', function(){ tbBold.setAttribute('aria-pressed', tbBold.getAttribute('aria-pressed')==='true'?'false':'true'); applyToolbarToActive(); });
+            tbItalic.addEventListener('click', function(){ tbItalic.setAttribute('aria-pressed', tbItalic.getAttribute('aria-pressed')==='true'?'false':'true'); applyToolbarToActive(); });
+            tbApply.addEventListener('click', applyToolbarToActive);
+            [tbFont,tbSize,tbColor,tbAlign].forEach(function(inp){ inp.addEventListener('change', applyToolbarToActive); });
+
             go.addEventListener('click', function () { return run(async function () {
                 guardLibs();
                 showProgress(0, doc.numPages);
@@ -932,149 +1033,276 @@
                 var out = await PDFLib.PDFDocument.create();
                 for (var n = 1; n <= doc.numPages; n++) {
                     var arr = items[n] || [];
-                    if (!arr.length) {
+                    var ed = edits[n] || {};
+                    var hasEdits = Object.keys(ed).length > 0 || arr.length > 0;
+                    if (!hasEdits) {
                         var cp = await out.copyPages(src, [n - 1]);
                         out.addPage(cp[0]);
                     } else {
-                        var SCALE = 2; /* tiniqlik / hajm muvozanati */
-                        var r = await renderPage(doc, n, SCALE);
-                        var c = r.canvas, ctx = c.getContext('2d');
-                        var pgObj = await doc.getPage(n);
-                        var vp1 = pgObj.getViewport({ scale: 1 });
-                        var sx = c.width / vp1.width;
-                        ctx.save();
-                        for (var k = 0; k < arr.length; k++) await drawItem(ctx, arr[k], c.width, c.height, sx);
-                        ctx.restore();
-                        var jpg = await canvasBlob(c, 'image/jpeg', 0.9);
+                        var rendered = await renderEditedPage(n, arr, ed);
+                        var jpg = await canvasBlob(rendered.canvas, 'image/jpeg', 0.92);
                         var img = await out.embedJpg(new Uint8Array(await jpg.arrayBuffer()));
-                        var pg = out.addPage([vp1.width, vp1.height]);
-                        pg.drawImage(img, { x: 0, y: 0, width: vp1.width, height: vp1.height });
+                        var pg = out.addPage([rendered.wPt, rendered.hPt]);
+                        pg.drawImage(img, { x: 0, y: 0, width: rendered.wPt, height: rendered.hPt });
                     }
                     showProgress(n, doc.numPages);
                 }
                 showResult(new Blob([await out.save()], { type: 'application/pdf' }), 'edited.pdf');
             }); });
+        }
 
-            drawStage();
+        function sampleBg(x,y,w,h) {
+            try {
+                var ctx = canvas.getContext('2d');
+                // sample a few points around the block (prefer outside-left/top) to get background
+                var pts = [[x-2,y+h/2],[x+w+2,y+h/2],[x+w/2,y-2],[x+w/2,y+h+2],[x-2,y-2]];
+                for (var i=0;i<pts.length;i++){
+                    var px=Math.round(Math.min(canvas.width-1,Math.max(0,pts[i][0])));
+                    var py=Math.round(Math.min(canvas.height-1,Math.max(0,pts[i][1])));
+                    var d = ctx.getImageData(px,py,1,1).data;
+                    // if not too dark/ink-like, use it
+                    var bright = (d[0]+d[1]+d[2])/3;
+                    if (bright > 180) return 'rgb('+d[0]+','+d[1]+','+d[2]+')';
+                }
+                // fallback: corners average
+                var d2 = ctx.getImageData(Math.round(Math.max(0,x-2)), Math.round(Math.max(0,y-2)),1,1).data;
+                return 'rgb('+d2[0]+','+d2[1]+','+d2[2]+')';
+            } catch(e) { return '#ffffff'; }
         }
-        function push(obj) {
-            if (!items[pageNo]) items[pageNo] = [];
-            items[pageNo].push(obj);
-            selected = obj;
-            drawStage();
+        function sampleInk(b) {
+            try {
+                var ctx = canvas.getContext('2d');
+                var x = Math.max(0, Math.round(b.x)), y = Math.max(0, Math.round(b.top));
+                var w = Math.max(1, Math.min(canvas.width - x, Math.round(b.w)));
+                var h = Math.max(1, Math.min(canvas.height - y, Math.round(b.h)));
+                var d = ctx.getImageData(x, y, w, h).data;
+                var best = null, bestScore = -1;
+                for (var i = 0; i < d.length; i += 16) { /* har 4-piksel */
+                    var r = d[i], g = d[i+1], bl = d[i+2];
+                    var lum = (r*0.299 + g*0.587 + bl*0.114);
+                    var sat = Math.max(r,g,bl) - Math.min(r,g,bl);
+                    var score = (255 - lum) + Math.min(sat, 40) * 0.05;
+                    if (score > bestScore) { bestScore = score; best = [r,g,bl]; }
+                }
+                if (best && bestScore > 40 && bestScore < 380) return '#' + best.map(function(v){ return ('0'+v.toString(16)).slice(-2); }).join('');
+            } catch(e) { /* ignore */ }
+            return '#111111';
         }
+        function getEdit(n, b) {
+            var em = edits[n] || (edits[n] = {});
+            if (!em[b.id]) {
+                em[b.id] = { text: b.text, fontKind: b.fontKind || 'sans', size: b.fontSize || 14, color: sampleInk(b), bold: /bold/i.test(b.fontName||''), italic: /italic|oblique/i.test(b.fontName||''), align:'left', bg: sampleBg(b.x,b.top,b.w,b.h) };
+            }
+            return em[b.id];
+        }
+        function activeEdit() {
+            if (!editingId) return null;
+            var arr = blocks[pageNo] || []; var b = null; for (var i=0;i<arr.length;i++){ if(arr[i].id===editingId){ b=arr[i]; break; } }
+            return b ? { block:b, edit:getEdit(pageNo,b) } : null;
+        }
+        function syncToolbar() {
+            var a = activeEdit(); if(!a) return;
+            tbFont.value = a.edit.fontKind || 'sans';
+            tbSize.value = a.edit.size || 14;
+            tbColor.value = a.edit.color || '#111111';
+            tbBold.setAttribute('aria-pressed', a.edit.bold ? 'true':'false');
+            tbItalic.setAttribute('aria-pressed', a.edit.italic ? 'true':'false');
+            tbAlign.value = a.edit.align || 'left';
+        }
+        function applyToolbarToActive() {
+            var a = activeEdit(); if(!a) return;
+            a.edit.fontKind = tbFont.value;
+            a.edit.size = Math.max(6, Math.min(120, Number(tbSize.value)||14));
+            a.edit.color = tbColor.value;
+            a.edit.bold = tbBold.getAttribute('aria-pressed') === 'true';
+            a.edit.italic = tbItalic.getAttribute('aria-pressed') === 'true';
+            a.edit.align = tbAlign.value;
+            // live update DOM
+            var elBox = layer.querySelector('[data-edit-id="'+CSS.escape(a.block.id)+'"]');
+            if (elBox) { var ta = elBox.querySelector('textarea'); if (ta) { applyTextStyle(ta, a.edit); fitBoxToText(a.block, ta); } }
+        }
+
+        function push(obj) { if (!items[pageNo]) items[pageNo] = []; items[pageNo].push(obj); selected = obj; editingId=null; drawStage(); }
+
+        function applyTextStyle(node, ed) {
+            node.style.fontFamily = fontCss(ed.fontKind);
+            node.style.fontSize = Math.max(8, (ed.size * 2)) + 'px';
+            node.style.color = ed.color || '#111111';
+            node.style.fontWeight = ed.bold ? '700' : '400';
+            node.style.fontStyle = ed.italic ? 'italic' : 'normal';
+            node.style.textAlign = ed.align || 'left';
+            node.style.lineHeight = '1.2';
+        }
+        function fitBoxToText(block, ta) {
+            ta.style.height = 'auto';
+            var h = Math.max(block.h, ta.scrollHeight);
+            ta.style.height = h + 'px';
+            var box = ta.parentNode; box.style.height = h + 'px';
+        }
+
+        async function renderEditedPage(n, arr, ed) {
+            var SCALE = 2;
+            var r = await renderPage(doc, n, SCALE);
+            var c = r.canvas, ctx = c.getContext('2d');
+            var pgObj = await doc.getPage(n);
+            var vp1 = pgObj.getViewport({ scale: 1 });
+            pageMeta[n] = { w:c.width, h:c.height, wPt: vp1.width, hPt: vp1.height, scale:SCALE };
+            var bks = await detectBlocks(n);
+            // cover and redraw edited blocks
+            bks.forEach(function(b){
+                var e = ed[b.id]; if (!e) return;
+                // cover original area with white (safe default; preserves "o'zgartirilgani bilinmasin" on typical docs)
+                var pad = Math.max(1, b.h * 0.12);
+                ctx.save();
+                ctx.fillStyle = e.bg || '#ffffff';
+                ctx.fillRect(b.x - pad, b.top - pad, b.w + pad*2, b.h + pad*2);
+                // draw new text
+                ctx.fillStyle = e.color || '#111111';
+                var fontPx = Math.max(8, (e.size || b.fontSize || 12) * SCALE);
+                ctx.font = (e.italic ? 'italic ' : '') + (e.bold ? '700 ' : '400 ') + fontPx + 'px ' + fontCss(e.fontKind);
+                ctx.textBaseline = 'top';
+                var tx = b.x;
+                if (e.align === 'center') { ctx.textAlign='center'; tx = b.x + b.w/2; }
+                else if (e.align === 'right') { ctx.textAlign='right'; tx = b.x + b.w; }
+                else { ctx.textAlign='left'; tx = b.x; }
+                wrapText(ctx, String(e.text||''), tx, b.top, b.w, fontPx*1.2);
+                ctx.restore();
+            });
+            // overlay items
+            for (var k=0;k<arr.length;k++) await drawItem(ctx, arr[k], c.width, c.height, SCALE);
+            return { canvas:c, wPt: vp1.width, hPt: vp1.height };
+        }
+        function wrapText(ctx, text, x, y, maxW, lh) {
+            var lines = String(text).split(/\n/);
+            lines.forEach(function(line){
+                var words = line.split(/(\s+)/);
+                var cur = '';
+                for (var i=0;i<words.length;i++) {
+                    var test = cur + words[i];
+                    if (ctx.measureText(test).width > maxW && cur) { ctx.fillText(cur, x, y); y += lh; cur = words[i].trimStart(); }
+                    else cur = test;
+                }
+                if (cur) { ctx.fillText(cur, x, y); }
+                y += lh;
+            });
+        }
+
         function drawItem(ctx, it, cw, ch, sx) {
             var x = it.x * cw, y = it.y * ch, w = it.w * cw, h = it.h * ch;
-            if (it.type === 'white') {
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x, y, w, h);
-            } else if (it.type === 'text') {
-                var px = Math.max(8, it.size * sx);
+            if (it.type === 'white') { ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, w, h); }
+            else if (it.type === 'text') {
+                var px = Math.max(8, (it.size||16) * sx);
                 ctx.fillStyle = it.color || '#161a22';
-                ctx.font = '600 ' + px + 'px Inter, Arial, sans-serif';
-                ctx.textBaseline = 'middle';
-                var lines = String(it.text).split('\n');
-                var lh = px * 1.2;
-                var sy = y + h / 2 - (lines.length - 1) * lh / 2;
-                ctx.save();
-                ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-                lines.forEach(function (ln, i) { ctx.fillText(ln, x, sy + i * lh); });
-                ctx.restore();
+                ctx.font = (it.italic?'italic ':'') + (it.bold?'700 ':'600 ') + px + 'px ' + fontCss(it.fontKind||'sans');
+                ctx.textBaseline = 'top';
+                var tx = x; ctx.textAlign='left';
+                if (it.align==='center'){ tx=x+w/2; ctx.textAlign='center'; }
+                else if (it.align==='right'){ tx=x+w; ctx.textAlign='right'; }
+                wrapText(ctx, String(it.text||''), tx, y + 2*sx, w, px*1.2);
             } else if (it.type === 'stamp' && it.src) {
-                return new Promise(function (res) {
-                    var im = new Image();
-                    im.onload = function () { ctx.drawImage(im, x, y, w, h); res(); };
-                    im.onerror = res;
-                    im.src = it.src;
-                });
+                return new Promise(function (res) { var im = new Image(); im.onload = function () { ctx.drawImage(im, x, y, w, h); res(); }; im.onerror = res; im.src = it.src; });
             }
             return Promise.resolve();
         }
-        function drawStage() {
-            if (!stage) return;
-            var arr = items[pageNo] || [];
-            renderPage(doc, pageNo, 2).then(function (r) {
-                canvas.width = r.canvas.width;
-                canvas.height = r.canvas.height;
-                stage.style.width = canvas.width + 'px';
-                stage.style.minWidth = canvas.width + 'px';
-                layer.style.width = canvas.width + 'px';
-                layer.style.height = canvas.height + 'px';
-                var ctx = canvas.getContext('2d');
-                ctx.drawImage(r.canvas, 0, 0);
-                return Promise.all(arr.map(function (it) { return drawItem(ctx, it, canvas.width, canvas.height, 2); }));
-            }).then(function () {
-                layer.innerHTML = '';
-                arr.forEach(function (it) {
-                    var d = el('div', 'stage-el' + (selected === it ? ' sel' : ''));
-                    d.style.left = (it.x * 100) + '%';
-                    d.style.top = (it.y * 100) + '%';
-                    d.style.width = (it.w * 100) + '%';
-                    d.style.height = (it.h * 100) + '%';
-                    if (it.type === 'text') {
-                        var span = el('div', 'txt', it.text);
-                        span.style.color = it.color || '#161a22';
-                        span.style.font = '600 ' + Math.max(16, it.size * 2) + 'px Inter, Arial, sans-serif';
-                        d.appendChild(span);
-                    } else if (it.type === 'stamp' && it.src) {
-                        d.appendChild(el('img', 'stamp'));
-                        d.querySelector('img').src = it.src;
-                    }
-                    d.appendChild(el('div', 'handle'));
-                    layer.appendChild(d);
 
-                    d.addEventListener('pointerdown', function (e) {
-                        e.stopPropagation();
-                        selected = it;
-                        Array.prototype.forEach.call(layer.children, function (x) { x.classList.remove('sel'); });
-                        d.classList.add('sel');
-                        if (e.target.classList.contains('handle')) {
-                            startResize(e, d, it, layer);
-                        } else {
-                            startDrag(e, d, it, layer);
-                        }
-                    });
+        async function drawStage() {
+            if (!stage || !doc) return;
+            var SCALE = 2;
+            // render base page
+            var r = await renderPage(doc, pageNo, SCALE);
+            canvas.width = r.canvas.width; canvas.height = r.canvas.height;
+            stage.style.width = canvas.width + 'px';
+            stage.style.minWidth = canvas.width + 'px';
+            layer.style.width = canvas.width + 'px';
+            layer.style.height = canvas.height + 'px';
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(r.canvas, 0, 0);
+            var pgObj = await doc.getPage(pageNo);
+            var vp1 = pgObj.getViewport({ scale: 1 });
+            pageMeta[pageNo] = { w:canvas.width, h:canvas.height, wPt: vp1.width, hPt: vp1.height, scale:SCALE };
+
+            // detect text blocks
+            var bks = [];
+            try { bks = await detectBlocks(pageNo); } catch(e) { bks = []; }
+
+            // apply edited overlays onto canvas for preview (cover original; textarea shows edited text)
+            var ed = edits[pageNo] || {};
+            bks.forEach(function(b){ var e = ed[b.id]; if(!e) return; var pad=Math.max(1,b.h*0.12); ctx.save(); ctx.fillStyle=e.bg||'#ffffff'; ctx.fillRect(b.x-pad,b.top-pad,b.w+pad*2,b.h+pad*2); ctx.restore(); });
+            var arr = items[pageNo] || [];
+            for (var k=0;k<arr.length;k++) await drawItem(ctx, arr[k], canvas.width, canvas.height, SCALE);
+
+            // build interactive layer
+            layer.innerHTML = '';
+
+            // editable detected text blocks
+            if (mode === 'editText') {
+                bks.forEach(function(b){
+                    var e = getEdit(pageNo, b);
+                    var box = el('div','text-block' + (editingId===b.id?' editing':''));
+                    box.style.left = b.x + 'px'; box.style.top = b.top + 'px'; box.style.width = Math.max(20,b.w) + 'px'; box.style.minHeight = b.h + 'px';
+                    box.setAttribute('data-edit-id', b.id);
+                    var ta = document.createElement('textarea');
+                    ta.className = 'text-edit';
+                    ta.value = e.text;
+                    applyTextStyle(ta, e);
+                    ta.style.height = Math.max(b.h, e.size*2*1.2) + 'px';
+                    ta.addEventListener('focus', function(){ editingId=b.id; selected=null; syncToolbar(); Array.prototype.forEach.call(layer.querySelectorAll('.text-block'),function(n){n.classList.remove('editing');}); box.classList.add('editing'); });
+                    ta.addEventListener('input', function(){ e.text = ta.value; fitBoxToText(b, ta); });
+                    ta.addEventListener('pointerdown', function(ev){ ev.stopPropagation(); });
+                    box.addEventListener('pointerdown', function(ev){ ev.stopPropagation(); editingId=b.id; selected=null; syncToolbar(); ta.focus(); Array.prototype.forEach.call(layer.querySelectorAll('.text-block'),function(n){n.classList.remove('editing');}); box.classList.add('editing'); });
+                    box.appendChild(ta);
+                    layer.appendChild(box);
+                });
+                if (!bks.length) {
+                    var empty = el('div','result-meta', t('edit.noText')); empty.style.position='absolute'; empty.style.left='12px'; empty.style.top='12px'; empty.style.background='rgba(255,255,255,.85)'; empty.style.padding='6px 8px'; empty.style.borderRadius='8px'; layer.appendChild(empty);
+                }
+            }
+
+            // overlay items (draggable)
+            arr.forEach(function (it) {
+                var d = el('div', 'stage-el' + (selected === it ? ' sel' : ''));
+                d.style.left = (it.x * 100) + '%'; d.style.top = (it.y * 100) + '%'; d.style.width = (it.w * 100) + '%'; d.style.height = (it.h * 100) + '%';
+                if (it.type === 'text') {
+                    var span = el('div', 'txt', it.text);
+                    span.style.color = it.color || '#161a22';
+                    span.style.font = (it.italic?'italic ':'') + (it.bold?'700 ':'600 ') + ' ' + Math.max(16, (it.size||16) * 2) + 'px ' + fontCss(it.fontKind||'sans');
+                    span.style.textAlign = it.align||'left';
+                    d.appendChild(span);
+                } else if (it.type === 'stamp' && it.src) {
+                    var im = document.createElement('img'); im.className='stamp'; im.src = it.src; d.appendChild(im);
+                }
+                d.appendChild(el('div', 'handle'));
+                layer.appendChild(d);
+                d.addEventListener('pointerdown', function (e) {
+                    e.stopPropagation();
+                    selected = it; editingId=null;
+                    Array.prototype.forEach.call(layer.querySelectorAll('.stage-el'), function (x) { x.classList.remove('sel'); });
+                    d.classList.add('sel');
+                    if (e.target.classList.contains('handle')) startResize(e, d, it, layer); else startDrag(e, d, it, layer);
                 });
             });
+
+            if (editingId) syncToolbar();
         }
-        function startDrag(e, d, it, layer) {
-            var box = layer.getBoundingClientRect();
+
+        function startDrag(e, d, it, layerEl) {
+            var box = layerEl.getBoundingClientRect();
             var ox = e.clientX - box.left - it.x * box.width;
             var oy = e.clientY - box.top - it.y * box.height;
             d.setPointerCapture(e.pointerId);
-            function move(ev) {
-                it.x = Math.max(0, Math.min(1 - it.w, (ev.clientX - box.left - ox) / box.width));
-                it.y = Math.max(0, Math.min(1 - it.h, (ev.clientY - box.top - oy) / box.height));
-                d.style.left = (it.x * 100) + '%';
-                d.style.top = (it.y * 100) + '%';
-            }
-            function up() {
-                d.removeEventListener('pointermove', move);
-                d.removeEventListener('pointerup', up);
-            }
-            d.addEventListener('pointermove', move);
-            d.addEventListener('pointerup', up);
+            function move(ev) { it.x = Math.max(0, Math.min(1 - it.w, (ev.clientX - box.left - ox) / box.width)); it.y = Math.max(0, Math.min(1 - it.h, (ev.clientY - box.top - oy) / box.height)); d.style.left = (it.x * 100) + '%'; d.style.top = (it.y * 100) + '%'; }
+            function up() { d.removeEventListener('pointermove', move); d.removeEventListener('pointerup', up); }
+            d.addEventListener('pointermove', move); d.addEventListener('pointerup', up);
         }
-        function startResize(e, d, it, layer) {
-            var box = layer.getBoundingClientRect();
+        function startResize(e, d, it, layerEl) {
+            var box = layerEl.getBoundingClientRect();
             var sx = e.clientX, sy = e.clientY, ow = it.w, oh = it.h;
             d.setPointerCapture(e.pointerId);
-            function move(ev) {
-                it.w = Math.max(0.03, Math.min(1 - it.x, ow + (ev.clientX - sx) / box.width));
-                it.h = Math.max(0.02, Math.min(1 - it.y, oh + (ev.clientY - sy) / box.height));
-                d.style.width = (it.w * 100) + '%';
-                d.style.height = (it.h * 100) + '%';
-            }
-            function up() {
-                d.removeEventListener('pointermove', move);
-                d.removeEventListener('pointerup', up);
-                drawStage();
-            }
-            d.addEventListener('pointermove', move);
-            d.addEventListener('pointerup', up);
+            function move(ev) { it.w = Math.max(0.03, Math.min(1 - it.x, ow + (ev.clientX - sx) / box.width)); it.h = Math.max(0.02, Math.min(1 - it.y, oh + (ev.clientY - sy) / box.height)); d.style.width = (it.w * 100) + '%'; d.style.height = (it.h * 100) + '%'; }
+            function up() { d.removeEventListener('pointermove', move); d.removeEventListener('pointerup', up); drawStage(); }
+            d.addEventListener('pointermove', move); d.addEventListener('pointerup', up);
         }
     }
-
     /* ======================================== 8. NUMBERS & WATERMARK */
     function toolNumber(body) {
         var file = null, doc = null;
