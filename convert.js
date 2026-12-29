@@ -150,7 +150,8 @@
             mode: mode,
             detected: detected,
             changedParts: changedParts,
-            textChars: text.length
+            textChars: text.length,
+            textWords: text.trim() ? text.trim().split(/\s+/).length : 0
         };
     }
 
@@ -165,7 +166,7 @@
         var dot = originalName.lastIndexOf('.');
         var base = dot > 0 ? originalName.slice(0, dot) : originalName;
         var ext = dot > 0 ? originalName.slice(dot) : '';
-        var suffix = to === 'kirill' ? '_kirill' : to === 'eski' ? '_eski' : '_yangi';
+        var suffix = to === 'kirill' ? '_kirill' : to === 'eski' ? '_lotin' : '_yangi';
         return base + suffix + ext;
     }
 

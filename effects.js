@@ -145,9 +145,9 @@
     }
 
     function particleCount() {
-        if (mode === 'rain') return view.small ? 55 : 120;
-        if (mode === 'snow') return view.small ? 45 : 95;
-        if (mode === 'petal' || mode === 'leaf') return view.small ? 16 : 34;
+        if (mode === 'rain') return view.small ? 36 : 80;
+        if (mode === 'snow') return view.small ? 30 : 64;
+        if (mode === 'petal' || mode === 'leaf') return view.small ? 12 : 24;
         return 0;
     }
 
@@ -169,33 +169,33 @@
         };
 
         if (mode === 'rain') {
-            p.len = rand(10, 20);
+            p.len = rand(6, 13);
             p.vx = rand(-22, -6);
             p.vy = rand(420, 700);
-            p.a = rand(0.22, 0.45);
+            p.a = rand(0.12, 0.26);
         } else if (mode === 'snow') {
-            p.r = rand(1.5, 3.4);
+            p.r = rand(1, 2.2);
             p.vx = rand(-10, 6);
             p.vy = rand(22, 52);
             p.amp = rand(8, 26);
-            p.a = rand(0.55, 0.95);
+            p.a = rand(0.22, 0.48);
         } else if (mode === 'petal') {
-            p.r = rand(3.4, 6.4);
+            p.r = rand(2.4, 4.4);
             p.vx = rand(-6, 14);
             p.vy = rand(18, 40);
             p.amp = rand(14, 34);
             p.rot = rand(0, Math.PI * 2);
             p.vr = rand(-1.6, 1.6);
-            p.a = rand(0.5, 0.9);
+            p.a = rand(0.22, 0.46);
             p.c = pick(PETAL_COLORS);
         } else if (mode === 'leaf') {
-            p.r = rand(4.2, 8);
+            p.r = rand(3, 5.5);
             p.vx = rand(-4, 16);
             p.vy = rand(26, 52);
             p.amp = rand(18, 40);
             p.rot = rand(0, Math.PI * 2);
             p.vr = rand(-2.2, 2.2);
-            p.a = rand(0.5, 0.85);
+            p.a = rand(0.22, 0.44);
             p.c = pick(LEAF_COLORS);
         }
 
@@ -229,10 +229,10 @@
             ctx.lineTo(p.x - 1.6, p.y + p.len);
             ctx.stroke();
         } else if (mode === 'snow') {
-            /* Oq qor och fonda ko'rinmay qolmasligi uchun yumshoq ko'k-kulrang halo */
-            ctx.fillStyle = 'rgba(112,134,166,0.5)';
+            /* Oq qor och fonda ko'rinmay qolmasligi uchun juda yumshoq halo */
+            ctx.fillStyle = 'rgba(112,134,166,0.28)';
             ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r + 1.4, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, p.r + 0.9, 0, Math.PI * 2);
             ctx.fill();
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();

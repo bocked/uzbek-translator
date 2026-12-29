@@ -67,6 +67,7 @@
     var zipTarget = 'yangi';
     var menuSeq = 0;
     var toastTimer = null;
+    var histTimer = null;
     var pulseTimer = null;
     var syncLock = false;
     var justPasted = false;
@@ -89,6 +90,7 @@
 
     /* ---------------------------------------------------------- diff (farq) */
     var LINK_RE = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
+    var NEW_LETTER_RE = /[öşçğÖŞÇĞ]/;
     function escHtml(s) {
         return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
@@ -178,7 +180,9 @@
             if (changed[i]) {
                 var j = i;
                 while (j < out.length && changed[j]) j++;
-                html += '<mark class="diff-hl">' + escHtml(out.slice(i, j)) + '</mark>';
+                var chunk = out.slice(i, j);
+                html += '<mark class="' + (NEW_LETTER_RE.test(chunk) ? 'diff-hl' : 'diff-hl alt') + '">' +
+                    escHtml(chunk) + '</mark>';
                 i = j;
             } else {
                 var k2 = i;
@@ -228,7 +232,7 @@
         if (debounce) clearTimeout(debounce);
         /* katta hujjatlarda brauzer qotib qolmasligi uchun */
         var delay = $('src').value.length > 20000 ? 220 : 50;
-        debounce = setTimeout(function () { debounce = null; refresh(); }, delay);
+        debounce = setTimeout(function () { debounce = null; refresh(); scheduleTextHistory(); }, delay);
     }
 
     /* --------------------------------------------------------------- toast */
@@ -297,6 +301,27 @@
         });
         storeSet(KEY.hist, list.slice(0, 10));
         renderHistory();
+    }
+
+    /* Matn o'girilishi faqat lokal tarixga yoziladi (serverga yuborilmaydi). */
+    function recordTextHistory() {
+        var text = $('src').value;
+        var out = $('dst').value;
+        if (!text.trim() || !out) return;
+        var list = historyList();
+        if (list[0] && list[0].text === text && list[0].to === state.to) return;
+        recordHistory({
+            kind: 'copy',
+            label: text.slice(0, 90).replace(/\s+/g, ' '),
+            to: state.to,
+            chars: out.length,
+            text: text
+        });
+    }
+
+    function scheduleTextHistory() {
+        if (histTimer) clearTimeout(histTimer);
+        histTimer = setTimeout(function () { histTimer = null; recordTextHistory(); }, 900);
     }
 
     function renderHistory() {
@@ -458,6 +483,10 @@
     function detectionText(item) {
         var text = t('file.detected', { alpha: alpha(item.from) });
         if (item.guess) text += t('file.guess');
+        if (item.chars !== undefined && item.chars !== null) {
+            text += ' · ' + (item.words || 0) + ' ' + t('unit.word') +
+                ' · ' + item.chars + ' ' + t('unit.char');
+        }
         return text;
     }
 
@@ -492,6 +521,8 @@
                     item.guess = !res.detected.confident;
                     item.detected = res.detected;
                 }
+                item.words = res.textWords || 0;
+                item.chars = res.textChars || 0;
                 var variant = {
                     blob: res.blob,
                     outName: Convert.outputName(item.name, { to: res.to }),
@@ -870,6 +901,7 @@
             ta.focus();
             justPasted = true;
             refresh();
+            recordTextHistory();
             toast(t('toast.pasted'));
         }).catch(function () {
             $('src').focus();
@@ -903,6 +935,7 @@
             state.to = $('toSel').value;
             storeSet(KEY.mode, { from: state.from, to: state.to });
             refresh();
+            recordTextHistory();
         }
         $('fromSel').addEventListener('change', saveDir);
         $('toSel').addEventListener('change', saveDir);
@@ -952,6 +985,38 @@
         $('copyBtn').addEventListener('click', copyResult);
         $('txtBtn').addEventListener('click', downloadTxt);
 
+        /* Ö Ş Ç Ğ tugmalari: popover + belgini kursor joyiga qo'shish */
+        var letterWrap = null;
+        function closeLetterPop() {
+            if (letterWrap) {
+                letterWrap.classList.remove('open');
+                var key = letterWrap.querySelector('.letter-key');
+                if (key) key.classList.remove('open');
+                letterWrap = null;
+            }
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('.letter-key'), function (key) {
+            key.addEventListener('click', function () {
+                var wrap = key.closest('.key-wrap');
+                closeLetterPop();
+                if (letterWrap !== wrap) {
+                    letterWrap = wrap;
+                    wrap.classList.add('open');
+                    key.classList.add('open');
+                }
+                var ch = key.getAttribute('data-insert');
+                var ta = $('src');
+                if (!ch) return;
+                ta.setRangeText(ch, ta.selectionStart, ta.selectionEnd, 'end');
+                ta.focus();
+                refresh();
+                recordTextHistory();
+            });
+        });
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.key-wrap')) closeLetterPop();
+        });
+
         $('diffBtn').addEventListener('click', function () { setDiff(!state.diff, true); });
 
         $('dst').addEventListener('scroll', function () {
@@ -994,6 +1059,7 @@
             if (!out) return;
             $('src').value = out;
             refresh();
+            recordTextHistory();
             toast(t('toast.swapped'));
         });
 
@@ -1082,6 +1148,7 @@
             }
 
             if (e.key === 'Escape') {
+                closeLetterPop();
                 if ($('histModal').open) return;
                 var hadMenu = !!document.querySelector('.dl-menu:not([hidden])');
                 closeAllMenus();
