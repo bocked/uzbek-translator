@@ -17,7 +17,7 @@
         'uz-kirill':{ flag: 'uz', lang: 'uz-Cyrl', code: 'ЎЗ' },
         'ru':       { flag: 'ru', lang: 'ru',      code: 'RU' },
         'en':       { flag: 'gb', lang: 'en',      code: 'EN' },
-        'qq':       { flag: 'uz', lang: 'qq',      code: 'QQ' },
+        'qq':       { flag: 'qq', lang: 'qq',      code: 'QQ' },
         'tr':       { flag: 'tr', lang: 'tr',      code: 'TR' },
         'kk':       { flag: 'kk', lang: 'kk',      code: 'KK' },
         'ky':       { flag: 'ky', lang: 'ky',      code: 'KY' },
