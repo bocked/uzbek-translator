@@ -15,15 +15,26 @@ Boshqa barcha PDF vositalari bepul qoladi.
   - `getChatMember` bilan a’zolik tekshiriladi (`member` / `administrator` / `creator` → OK).
   - Obuna tasdiqlansa `YERK-XXXX-XXXX` ko‘rinishidagi noyob 7 kunlik kod yaratilib KV ga saqlanadi
     (`created_at`, `expires_at = +7 kun`, `telegram_user_id`, `status: active`).
-  - Faol kod mavjud bo‘lsa, yangisi yaratilmasdan o‘sha qaytariladi (har safar a’zolik qayta tekshiriladi).
+  - Faol kod mavjud va 5 ta hujjat limiti tugamagan bo‘lsa, yangisi yaratilmasdan o‘sha qaytariladi
+    (har safar a’zolik qayta tekshiriladi). Limit tugagan bo‘lsa, yangi kod beriladi.
   - Kanalni tark etgan (`left` / `kicked`) foydalanuvchi aniqlansa kod darhol `revoked` qilinadi
     (`chat_member` update + eksport oldi jonli tekshiruv).
-- `POST /api/verify-code` (`{"code":"YERK-XXXX-XXXX"}`) — sayt yuklab olishdan oldin chaqiradi:
+- `POST /api/verify-code` (`{"code":"YERK-XXXX-XXXX"}`) — sayt boshlashdan oldin chaqiradi:
   - kodni KV dan topadi, 7 kunlik muddatini tekshiradi;
   - `getChatMember` bilan kod egasi hali kanalda ekanini **jonli** tekshiradi;
   - kanaldan chiqqan bo‘lsa kodni bekor qilib `{valid:false, reason:"left_channel"}` qaytaradi;
-  - aks holda `{valid:true, expires_at}` qaytaradi.
+  - aks holda `{valid:true, expires_at, limit:5, used, remaining}` qaytaradi.
   - CORS: faqat `https://yerlikoglon.uz`.
+- `POST /api/consume-documents` (`{"code":"YERK-XXXX-XXXX","count":1}`) — PRO kvota:
+  - har bir kod bilan jami **5 ta hujjat** (`DOC_LIMIT = 5`, `quota.mjs`);
+  - ZIP ichidagi har bir muvaffaqiyatli fayl = 1 hujjat (`count` = muvaffaqiyatli fayllar soni);
+  - xato urinishlar `count` ga kirmaydi va kvotani kamaytirmaydi;
+  - limit yetmasa `{ok:false, valid:true, reason:"quota_exceeded", limit, used, remaining}` qaytadi, KV o‘zgarmaydi;
+  - muvaffaqiyatli bo‘lsa `doc_used += count` saqlanadi va `{ok:true, valid:true, limit, used, remaining}` qaytadi.
+  - Sayt: `pdf-tools.js` konvertatsiyadan **oldin** `verify-code` bilan qolgan limitni tekshiradi;
+    yetmasa fayl va tahrirlar joyida qoladi, bot orqali yangi kod so‘raladi. Limit faqat
+    konvertatsiya muvaffaqiyatli tugab, yuklab olish bosilganda `consume-documents` orqali kamayadi;
+    xato urinishlar va bekor qilingan konvertatsiyalar kvotaga ta’sir qilmaydi.
 
 ## 2) Tayyorlash
 1. `@yerlikoglon_bot` ni `@yerlik_oglon_uz` kanaliga **admin** qiling (getChatMember va chat_member uchun shart).

@@ -214,13 +214,13 @@ body{
   font-family:var(--font-head);font-size:21px;font-weight:700;line-height:1.15;
   padding:0 7px;color:var(--ink-2);
 }
-.letter-key:hover,.letter-key.open,.key-wrap:focus-within .letter-key{
+.letter-key.open,.key-wrap:focus-within .letter-key{
   border-color:var(--brand-line);border-bottom-color:var(--brand);
   background:var(--brand-soft);
   box-shadow:0 6px 14px -8px rgba(15,118,110,.55);
   transform:translateY(-1px);
 }
-.letter-key:hover kbd,.letter-key.open kbd,.key-wrap:focus-within .letter-key kbd{color:var(--brand-ink)}
+.letter-key.open kbd,.key-wrap:focus-within .letter-key kbd{color:var(--brand-ink)}
 .letter-key:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(15,118,110,.2)}
 .letter-pop{
   position:absolute;top:calc(100% + 9px);right:0;z-index:30;
@@ -231,8 +231,18 @@ body{
   white-space:nowrap;opacity:0;visibility:hidden;transform:translateY(-3px);
   transition:opacity .14s,transform .14s,visibility .14s;pointer-events:none;
 }
-.key-wrap:hover .letter-pop,.key-wrap:focus-within .letter-pop,.key-wrap.open .letter-pop{
+.key-wrap.open .letter-pop{
   opacity:1;visibility:visible;transform:none;
+}
+/* Hover faqat sichqonchali qurilmalarda; telefonda popover faqat bosish (.open) bilan. */
+@media (hover:hover){
+  .letter-key:hover{
+    border-color:var(--brand-line);border-bottom-color:var(--brand);
+    background:var(--brand-soft);
+    box-shadow:0 6px 14px -8px rgba(15,118,110,.55);
+    transform:translateY(-1px);
+  }
+  .letter-key:hover kbd{color:var(--brand-ink)}
 }
 
 .card{
@@ -401,10 +411,13 @@ textarea, .diff-view{
 .diff-hl{
   background:#d8f3e8;color:#0f5132;
   border-radius:3px;padding:1px 0;
+  text-decoration:underline;text-decoration-thickness:2px;
+  text-underline-offset:2px;text-decoration-color:#0f766e;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
 }
-.diff-hl.alt{background:#fef3c7;color:#7c5310}
-:root[data-theme="dark"] .diff-hl{background:rgba(45,212,191,.25);color:#b7f5e6}
-:root[data-theme="dark"] .diff-hl.alt{background:rgba(250,204,21,.22);color:#fde68a}
+.diff-hl.alt{background:#fef3c7;color:#7c5310;text-decoration-color:#b45309}
+:root[data-theme="dark"] .diff-hl{background:rgba(45,212,191,.25);color:#b7f5e6;text-decoration-color:#5eead4}
+:root[data-theme="dark"] .diff-hl.alt{background:rgba(250,204,21,.22);color:#fde68a;text-decoration-color:#facc15}
 textarea::placeholder{color:var(--placeholder)}
 textarea[readonly]{background:var(--surface-2);color:var(--ink-2)}
 .pane > textarea{flex:1}
@@ -442,6 +455,12 @@ textarea[readonly]{background:var(--surface-2);color:var(--ink-2)}
   60%{box-shadow:0 0 0 9px rgba(15,118,110,0)}
   100%{box-shadow:0 0 0 0 rgba(15,118,110,0)}
 }
+.summary-note{
+  font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;
+  margin-left:auto;white-space:nowrap;
+}
+.summary-note[hidden]{display:none}
+.summary-note + .stats{margin-left:0}
 .stats{
   font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;
   white-space:nowrap;margin-left:auto;
@@ -537,6 +556,8 @@ input[type=file]{display:none}
 .file .fsub{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .file .fsub.ok{color:var(--ok)}
 .file .fsub.bad{color:var(--danger)}
+.file .fsum{margin-top:3px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.file .fsum[hidden]{display:none}
 .file .fdet{
   display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;
   margin-top:6px;padding:3px 10px;border-radius:999px;
@@ -663,8 +684,11 @@ footer .feedback-link:focus-visible{outline:2px solid var(--brand);outline-offse
 }
 .hist-meta{margin-top:1px;font-size:12px;color:var(--muted)}
 .hist-foot{
-  display:flex;justify-content:flex-end;gap:10px;
+  display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;
   padding:14px 22px;border-top:1px solid var(--line);background:var(--surface-2);
+}
+.hist-foot .btn[aria-pressed="true"]{
+  background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-ink);
 }
 
 /* tungi rejimda qolgan yorqin detallar */
@@ -696,8 +720,11 @@ footer .feedback-link:focus-visible{outline:2px solid var(--brand);outline-offse
   .head-link{padding:8px}
   .intro{margin-bottom:24px;flex-wrap:wrap;gap:16px;align-items:flex-end}
   .letters{gap:6px}
+  .letter-key{min-width:44px;min-height:44px}
   .letter-key kbd{font-size:17px;padding:0 5px}
   .letter-pop{right:auto;left:0}
+  .sample-btn{min-height:44px;padding:0 12px}
+  .hist-foot .btn{min-height:44px}
   .setup{padding:14px 16px}
   .setup-label{display:none}
   .editor{grid-template-columns:1fr;gap:0}
@@ -717,6 +744,8 @@ footer .feedback-link:focus-visible{outline:2px solid var(--brand);outline-offse
   .stats{margin-left:0;width:100%;font-size:12px}
   .pane-head{gap:8px}
   .pane-tools{margin-left:0}
+  .summary-note{width:100%;margin-left:0;white-space:normal}
+  .summary-note + .stats{margin-left:0}
   textarea,.diff-view{min-height:180px}
   .tabs{display:flex;width:100%}
   .tabs button{flex:1;justify-content:center;padding:10px 8px;font-size:14px}

@@ -81,10 +81,55 @@
 
     /* ---------------------------------------------------- edit gate (Telegram) */
     var EDIT_GATE_API = (window.PDF_EDIT_API || 'https://edit-api.yerlikoglon.uz/api/verify-code');
+    var EDIT_USE_API = (window.PDF_EDIT_USE_API || EDIT_GATE_API.replace(/verify-code\/?$/, 'consume-documents'));
+    var PRO_DOC_LIMIT = 5;
     var EDIT_CODE_KEY = 'yerlikoglon:editCode:v1';
     function getSavedCode() { return (storeGet(EDIT_CODE_KEY, '') || '').toString().trim().toUpperCase(); }
     function saveCode(code) { storeSet(EDIT_CODE_KEY, (code || '').toString().trim().toUpperCase()); }
     function clearCode() { try { localStorage.removeItem(EDIT_CODE_KEY); } catch(e) { storeSet(EDIT_CODE_KEY, ''); } }
+
+    /* ZIP ichidagi har bir muvaffaqiyatli fayl = 1 hujjat; xato urinishlar sanalmaydi. */
+    function proDocCount(docs) {
+        if (Array.isArray(docs)) {
+            var n = 0;
+            docs.forEach(function (d) { if (d && (d.ok === true || d.success === true)) n++; });
+            return n;
+        }
+        var num = Number(docs);
+        return (isFinite(num) && num >= 1) ? Math.floor(num) : 1;
+    }
+
+    /* Boshlashdan oldin: kod va qolgan kvotani Worker orqali tekshiradi.
+       Kvota kam bo'lsa fayl va tahrirlar joyida qoladi. */
+    async function preflightPro(needed) {
+        var code = getSavedCode();
+        if (!code) return { ok: false, reason: 'missing_code' };
+        try {
+            var res = await fetch(EDIT_GATE_API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: code })
+            });
+            var data = await res.json().catch(function(){ return {}; });
+            if (data && data.valid) {
+                var limit = (typeof data.limit === 'number' && data.limit > 0) ? data.limit : PRO_DOC_LIMIT;
+                var remaining = typeof data.remaining === 'number' ? data.remaining : 0;
+                if (remaining < needed) return { ok: false, reason: 'quota_exceeded', limit: limit, remaining: remaining };
+                return { ok: true, limit: limit, remaining: remaining };
+            }
+            return { ok: false, reason: (data && data.reason) || 'invalid' };
+        } catch (e) {
+            return { ok: false, reason: 'check_failed' };
+        }
+    }
+
+    function gateReasonKey(reason) {
+        if (reason === 'expired') return 'gate.expired';
+        if (reason === 'left_channel') return 'gate.left';
+        if (reason === 'not_member') return 'gate.notMember';
+        if (reason === 'check_failed') return 'gate.error';
+        return 'gate.invalid';
+    }
 
     function openEditGate(onSuccess) {
         var old = document.getElementById('editGate'); if (old) old.remove();
@@ -137,20 +182,25 @@
                 });
                 var data = await res.json().catch(function(){ return {}; });
                 if (data && data.valid) {
+                    var limit = (typeof data.limit === 'number' && data.limit > 0) ? data.limit : PRO_DOC_LIMIT;
+                    var remaining = typeof data.remaining === 'number' ? data.remaining : 0;
+                    if (remaining <= 0) {
+                        clearCode();
+                        refreshDownloadBtn();
+                        msg.textContent = t('pro.limitReached', { limit: limit });
+                        msg.style.color = 'var(--danger)';
+                        return;
+                    }
                     saveCode(code);
                     refreshDownloadBtn();
-                    msg.textContent = t('gate.ok'); msg.style.color = 'var(--ok)';
+                    msg.textContent = t('gate.ok') + ' ' + t('pro.remaining', { n: remaining, limit: limit });
+                    msg.style.color = 'var(--ok)';
                     setTimeout(function(){ close(); if (onSuccess) onSuccess(); }, 250);
                     return;
                 }
                 clearCode();
                 refreshDownloadBtn();
-                var reason = (data && data.reason) || 'invalid';
-                var key = 'gate.invalid';
-                if (reason === 'expired') key = 'gate.expired';
-                else if (reason === 'left_channel' || reason === 'not_member') key = reason === 'left_channel' ? 'gate.left' : 'gate.notMember';
-                else if (reason === 'check_failed') key = 'gate.error';
-                msg.textContent = t(key); msg.style.color = 'var(--danger)';
+                msg.textContent = t(gateReasonKey((data && data.reason) || 'invalid')); msg.style.color = 'var(--danger)';
             } catch (err) {
                 msg.textContent = t('gate.error'); msg.style.color = 'var(--danger)';
             } finally {
@@ -161,31 +211,51 @@
         inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); submit(); } });
     }
 
-    async function gatedDownload(blob, name) {
+    async function gatedDownload(blob, name, docs) {
         // Only PDF edit export is gated. Other tools remain free.
         if (state.tool !== 'edit') { download(blob, name); return; }
+        var same = (state.result && state.result.blob === blob) ? state.result : null;
+        // Bir xil natijani qayta yuklab olish kvotani takror kamaytirmaydi.
+        if (same && same.consumed) { download(blob, name); return; }
+        // Ikki marta ketma-ket bosish bitta so'rov yuborishini ta'minlaydi.
+        if (same && same.consuming) return;
         var code = getSavedCode();
-        if (!code) { openEditGate(function(){ gatedDownload(blob, name); }); return; }
+        if (!code) { openEditGate(function(){ gatedDownload(blob, name, docs); }); return; }
+        var count = proDocCount(docs);
+        if (same) same.consuming = true;
         try {
-            var res = await fetch(EDIT_GATE_API, {
+            // Kvota faqat Worker tasdiqlagan muvaffaqiyatli amaldan keyin kamayadi.
+            var res = await fetch(EDIT_USE_API, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ code: code })
+                body: JSON.stringify({ code: code, count: count })
             });
             var data = await res.json().catch(function(){ return {}; });
-            if (data && data.valid) { download(blob, name); return; }
+            if (data && data.ok && data.valid) {
+                if (same) same.consumed = true;
+                download(blob, name);
+                if (typeof data.remaining === 'number') {
+                    toast(t('pro.remaining', { n: data.remaining, limit: data.limit || PRO_DOC_LIMIT }));
+                }
+                return;
+            }
+            if (data && data.reason === 'quota_exceeded') {
+                clearCode();
+                refreshDownloadBtn();
+                toast(t('pro.limitReached', { limit: data.limit || PRO_DOC_LIMIT }), true);
+                openEditGate(function(){ gatedDownload(blob, name, docs); });
+                return;
+            }
             clearCode();
             refreshDownloadBtn();
-            var reason = (data && data.reason) || 'invalid';
-            if (reason === 'left_channel') toast(t('gate.left'), true);
-            else if (reason === 'expired') toast(t('gate.expired'), true);
-            else if (reason === 'not_member') toast(t('gate.notMember'), true);
-            else toast(t('gate.invalid'), true);
-            openEditGate(function(){ gatedDownload(blob, name); });
+            toast(t(gateReasonKey((data && data.reason) || 'invalid')), true);
+            openEditGate(function(){ gatedDownload(blob, name, docs); });
         } catch (e) {
             // network issue: do not silently bypass; ask to retry
             toast(t('gate.error'), true);
-            openEditGate(function(){ gatedDownload(blob, name); });
+            openEditGate(function(){ gatedDownload(blob, name, docs); });
+        } finally {
+            if (same) same.consuming = false;
         }
     }
     function el(tag, cls, html) {
@@ -327,9 +397,9 @@
         rb.hidden = true;
         body.appendChild(rb);
     }
-    function showResult(blob, name, note) {
+    function showResult(blob, name, note, docs) {
         if (state.tool !== state.runTool) return; /* ishchi oyna yopilgan bo'lsa natija chop etilmaydi */
-        state.result = { blob: blob, name: name };
+        state.result = { blob: blob, name: name, docs: proDocCount(docs), consumed: false };
         var rb = $('resultBar');
         if (!rb) return;
         rb.innerHTML = '';
@@ -343,7 +413,9 @@
             meta.appendChild(extra);
         }
         var dl = btn(downloadLabelHtml(), 'primary');
-        dl.addEventListener('click', function () { if (state.result) gatedDownload(state.result.blob, state.result.name); });
+        dl.addEventListener('click', function () {
+            if (state.result) gatedDownload(state.result.blob, state.result.name, state.result.docs);
+        });
         rb.appendChild(meta);
         rb.appendChild(dl);
         refreshDownloadBtn();
@@ -1165,6 +1237,20 @@
 
             go.addEventListener('click', function () { return run(async function () {
                 guardLibs();
+                /* PRO qoidasi: 1 ta tahrirlangan PDF = 1 hujjat. Boshlashdan oldin
+                   kod va kvota tekshiriladi; yetmasa fayl va tahrirlar saqlanib qoladi. */
+                var quota = await preflightPro(1);
+                if (!quota.ok) {
+                    if (quota.reason === 'quota_exceeded') {
+                        clearCode(); refreshDownloadBtn();
+                        toast(t('pro.limitReached', { limit: quota.limit || PRO_DOC_LIMIT }), true);
+                    } else if (quota.reason !== 'missing_code') {
+                        clearCode(); refreshDownloadBtn();
+                        toast(t(gateReasonKey(quota.reason)), true);
+                    }
+                    openEditGate(function(){ go.click(); });
+                    return;
+                }
                 showProgress(0, doc.numPages);
                 var src = await PDFLib.PDFDocument.load(await pdfBytes(file));
                 var out = await PDFLib.PDFDocument.create();
@@ -1184,7 +1270,7 @@
                     }
                     showProgress(n, doc.numPages);
                 }
-                showResult(new Blob([await out.save()], { type: 'application/pdf' }), 'edited.pdf');
+                showResult(new Blob([await out.save()], { type: 'application/pdf' }), 'edited.pdf', '', 1);
             }); });
         }
 

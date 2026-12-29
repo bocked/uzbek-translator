@@ -1,4 +1,6 @@
 // yerlikoglon-edit-api — Telegram obuna + 7 kunlik kod (Cloudflare Worker + KV)
+import { DOC_LIMIT, normalizeRecord, quotaInfo, planConsume } from './quota.mjs';
+
 const ALLOWED_ORIGIN = 'https://yerlikoglon.uz';
 const CODE_TTL_DAYS = 7;
 const KV_TTL_SEC = 60 * 60 * 24 * 30; // kod muddati tugagandan keyin ham 30 kun saqlanadi
@@ -85,8 +87,9 @@ async function getOrCreateCodeForUser(env, userId) {
         await revokeCode(env, rec, 'left_channel');
         return { revoked: true, reason: 'left_channel' };
       }
-      if (isMember(st)) return { record: rec };
-      return { record: rec, memberStatus: st };
+      if (!isMember(st)) return { record: rec, memberStatus: st };
+      // 5 ta hujjat limiti tugagan kod qaytarilmaydi: yangi kod beriladi.
+      if (quotaInfo(rec).remaining > 0) return { record: rec };
     }
   }
   let code = randCode();
@@ -141,6 +144,7 @@ PDF tahrirlash (Edit Text) funksiyasidan foydalanish uchun:
 2) «Tekshirish va kod olish» tugmasini bosing
 3) Olingan 7 kunlik kodni yerlikoglon.uz/pdf sahifasida kiriting
 
+Har bir kod bilan 5 tagacha hujjat tahrirlanadi (ZIP ichidagi har bir muvaffaqiyatli fayl = 1 hujjat).
 Xato yoki taklifingiz bormi? Quyidagi tugmalar orqali yuboring.
 
 Eslatma: kanaldan chiqib ketsangiz, kod bekor qilinadi.`;
@@ -188,13 +192,16 @@ async function handleCheckSub(env, chatId, userId, callbackQueryId) {
   }
   const rec = out.record;
   const expStr = new Date(rec.expires_at_ms).toISOString().slice(0, 10);
+  const q = quotaInfo(rec);
   const text =
 `${out.created ? '✅ Obuna tasdiqlandi!' : '✅ Sizning faol kodingiz:'}
 
 🔑 Kod: <code>${rec.code}</code>
 ⏳ Amal qiladi: ${expStr} gacha (7 kun)
+📄 Qolgan hujjat limiti: ${q.remaining} / ${q.limit} ta
 
 Bu kodni yerlikoglon.uz/pdf sahifasidagi «Tahrirlash / muhr» bo‘limida yuklab olishda kiriting.
+Har bir kod bilan 5 tagacha hujjat tahrirlanadi. Limit tugasa, shu tugma orqali yangi kod oling.
 Eslatma: kanaldan chiqib ketsangiz, kod bekor qilinadi.`;
   if (callbackQueryId) await tg(env, 'answerCallbackQuery', { callback_query_id: callbackQueryId, text: 'Kod tayyor!' });
   await tg(env, 'sendMessage', { chat_id: chatId, text, parse_mode: 'HTML' });
@@ -378,35 +385,86 @@ async function handleTelegramUpdate(env, update) {
   }
 }
 
+async function checkCode(env, code) {
+  if (!code) return { valid: false, reason: 'missing_code' };
+  const raw = await getCodeRecord(env, code);
+  if (!raw) return { valid: false, reason: 'not_found' };
+  if (raw.status === 'revoked') return { valid: false, reason: 'revoked' };
+  if (raw.status !== 'active') return { valid: false, reason: 'invalid' };
+  if (!raw.expires_at_ms || raw.expires_at_ms <= now()) {
+    await revokeCode(env, raw, 'expired');
+    return { valid: false, reason: 'expired' };
+  }
+
+  // jonli obuna tekshiruvi
+  const status = await getMemberStatus(env, Number(raw.telegram_user_id));
+  if (hasLeft(status)) {
+    await revokeCode(env, raw, 'left_channel');
+    return { valid: false, reason: 'left_channel' };
+  }
+  if (!isMember(status)) {
+    if (status === 'unknown') return { valid: false, reason: 'check_failed' };
+    await revokeCode(env, raw, 'not_member');
+    return { valid: false, reason: 'not_member' };
+  }
+  return { valid: true, rec: normalizeRecord(raw) };
+}
+
 async function handleVerifyCode(env, request) {
   const origin = request.headers.get('Origin') || '';
   if (origin && origin !== ALLOWED_ORIGIN) return bad('Forbidden origin', 403);
   let body;
   try { body = await request.json(); } catch { return bad('Invalid JSON', 400); }
   const code = String((body && body.code) || '').trim().toUpperCase();
-  if (!code) return json({ valid: false, reason: 'missing_code' });
+  const check = await checkCode(env, code);
+  if (!check.valid) return json({ valid: false, reason: check.reason });
+  const q = quotaInfo(check.rec);
+  return json({
+    valid: true,
+    expires_at: check.rec.expires_at,
+    code: check.rec.code,
+    limit: q.limit,
+    used: q.used,
+    remaining: q.remaining,
+  });
+}
 
-  const rec = await getCodeRecord(env, code);
-  if (!rec) return json({ valid: false, reason: 'not_found' });
-  if (rec.status === 'revoked') return json({ valid: false, reason: 'revoked' });
-  if (rec.status !== 'active') return json({ valid: false, reason: 'invalid' });
-  if (!rec.expires_at_ms || rec.expires_at_ms <= now()) {
-    await revokeCode(env, rec, 'expired');
-    return json({ valid: false, reason: 'expired' });
+// Faqat muvaffaqiyatli yakunlangan hujjatlar uchun chaqiriladi: count = ZIP ichidagi
+// muvaffaqiyatli fayllar soni (bitta PDF = 1). Limit yetmasa hech narsa kamaymaydi.
+async function handleConsumeDocuments(env, request) {
+  const origin = request.headers.get('Origin') || '';
+  if (origin && origin !== ALLOWED_ORIGIN) return bad('Forbidden origin', 403);
+  let body;
+  try { body = await request.json(); } catch { return bad('Invalid JSON', 400); }
+  const code = String((body && body.code) || '').trim().toUpperCase();
+  const count = Number(body && body.count);
+  if (!Number.isInteger(count) || count < 1 || count > DOC_LIMIT) {
+    return bad('Invalid count', 400);
   }
 
-  // jonli obuna tekshiruvi
-  const status = await getMemberStatus(env, Number(rec.telegram_user_id));
-  if (hasLeft(status)) {
-    await revokeCode(env, rec, 'left_channel');
-    return json({ valid: false, reason: 'left_channel' });
+  const check = await checkCode(env, code);
+  if (!check.valid) return json({ ok: false, valid: false, reason: check.reason });
+
+  const plan = planConsume(check.rec, count);
+  if (!plan.ok) {
+    return json({
+      ok: false,
+      valid: true,
+      reason: plan.reason,
+      limit: plan.limit,
+      used: plan.used,
+      remaining: plan.remaining,
+    });
   }
-  if (!isMember(status)) {
-    if (status === 'unknown') return json({ valid: false, reason: 'check_failed' });
-    await revokeCode(env, rec, 'not_member');
-    return json({ valid: false, reason: 'not_member' });
-  }
-  return json({ valid: true, expires_at: rec.expires_at, code: rec.code });
+  await putCodeRecord(env, plan.record);
+  return json({
+    ok: true,
+    valid: true,
+    code: plan.record.code,
+    limit: plan.limit,
+    used: plan.used,
+    remaining: plan.remaining,
+  });
 }
 
 export default {
@@ -415,7 +473,7 @@ export default {
     const origin = request.headers.get('Origin') || '';
 
     if (request.method === 'OPTIONS') {
-      if (url.pathname === '/api/verify-code') {
+      if (url.pathname === '/api/verify-code' || url.pathname === '/api/consume-documents') {
         if (origin && origin !== ALLOWED_ORIGIN) return new Response('Forbidden', { status: 403 });
         return new Response(null, { status: 204, headers: corsHeaders() });
       }
@@ -436,6 +494,10 @@ export default {
 
     if (url.pathname === '/api/verify-code' && request.method === 'POST') {
       return handleVerifyCode(env, request);
+    }
+
+    if (url.pathname === '/api/consume-documents' && request.method === 'POST') {
+      return handleConsumeDocuments(env, request);
     }
 
     if (url.pathname === '/health') return json({ ok: true, ts: new Date().toISOString() });

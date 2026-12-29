@@ -20,7 +20,8 @@
         theme: 'yerlikoglon:theme:v1',
         mode: 'yerlikoglon:mode:v1',
         text: 'yerlikoglon:textopts:v1',
-        hist: 'yerlikoglon:history:v1'
+        hist: 'yerlikoglon:history:v1',
+        histOff: 'yerlikoglon:histoff:v1'
     };
     var FROM_DIRS = ['auto', 'eski', 'kirill', 'yangi'];
     var TO_DIRS = ['yangi', 'eski', 'kirill'];
@@ -62,7 +63,8 @@
         spacesFix: !!textOpts.spaces,
         exceptions: typeof textOpts.exceptions === 'string' ? textOpts.exceptions : '',
         theme: storeGet(KEY.theme, 'light') === 'dark' ? 'dark' : 'light',
-        diff: false
+        diff: false,
+        noHistory: storeGet(KEY.histOff, false) === true
     };
     var MAX_FILE_BYTES = Convert.MAX_FILE_BYTES || 20 * 1024 * 1024;
     var MAX_FILE_MB = Math.round(MAX_FILE_BYTES / 1024 / 1024);
@@ -213,6 +215,19 @@
         return html + (out.slice(-1) === '\n' ? ' ' : '');
     }
 
+    function countChanges(source, out, meta) {
+        if (!meta || !meta.map || meta.map.length !== out.length) return 0;
+        var n = 0;
+        for (var k = 0; k < out.length; k++) {
+            var si = meta.map[k];
+            if (si === undefined || si < 0 || si >= source.length ||
+                source.charAt(si) !== out.charAt(k)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
     /* ---------------------------------------------------------------- matn */
     function refresh() {
         var src = $('src');
@@ -239,6 +254,18 @@
 
         $('srcCount').textContent = src.value.length + ' ' + t('unit.char');
         $('stats').hidden = !src.value.trim();
+        $('sampleBtn').hidden = !!src.value.trim();
+
+        var textSummary = $('textSummary');
+        if (src.value.trim()) {
+            textSummary.textContent = t('summary.line', {
+                n: countChanges(source, out, meta),
+                m: meta.exceptions || 0
+            });
+            textSummary.hidden = false;
+        } else {
+            textSummary.hidden = true;
+        }
 
         $('outHint').textContent = t('out.' + dir.to);
 
@@ -306,11 +333,13 @@
 
     /* ------------------------------------------------------------- tarix */
     function historyList() {
+        if (state.noHistory) return [];
         var raw = storeGet(KEY.hist, []);
         return Array.isArray(raw) ? raw.slice(0, 10) : [];
     }
 
     function recordHistory(entry) {
+        if (state.noHistory) return;
         var list = historyList();
         list.unshift({
             kind: entry.kind,
@@ -345,14 +374,22 @@
         histTimer = setTimeout(function () { histTimer = null; recordTextHistory(); }, 900);
     }
 
+    function syncHistoryToggle() {
+        var b = $('histDisable');
+        if (!b) return;
+        b.setAttribute('aria-pressed', state.noHistory ? 'true' : 'false');
+        b.textContent = t(state.noHistory ? 'hist.enable' : 'hist.disable');
+    }
+
     function renderHistory() {
+        syncHistoryToggle();
         var box = $('histList');
         box.innerHTML = '';
         var list = historyList();
         if (!list.length) {
             var empty = document.createElement('div');
             empty.className = 'hist-empty';
-            empty.textContent = t('hist.empty');
+            empty.textContent = state.noHistory ? t('hist.offEmpty') : t('hist.empty');
             box.appendChild(empty);
             return;
         }
@@ -486,8 +523,13 @@
         fdet.className = 'fdet';
         fdet.textContent = t('file.detecting');
 
+        var fsum = document.createElement('div');
+        fsum.className = 'fsum';
+        fsum.hidden = true;
+
         meta.appendChild(fname);
         meta.appendChild(fsub);
+        meta.appendChild(fsum);
         meta.appendChild(fdet);
 
         var spin = document.createElement('div');
@@ -498,7 +540,7 @@
         row.appendChild(spin);
 
         $('fileList').appendChild(row);
-        return { row: row, fsub: fsub, fdet: fdet, spin: spin, fname: fname };
+        return { row: row, fsub: fsub, fsum: fsum, fdet: fdet, spin: spin, fname: fname };
     }
 
     function detectionText(item) {
@@ -518,6 +560,11 @@
         var info = variant.parts ? t('file.parts', { n: variant.parts }) : t('file.noChange');
         item.ref.fsub.textContent =
             variant.outName + ' · ' + humanSize(variant.blob.size) + ' · ' + info;
+        item.ref.fsum.textContent = t('summary.line', {
+            n: variant.parts || 0,
+            m: variant.exceptions || 0
+        });
+        item.ref.fsum.hidden = false;
         item.ref.fdet.textContent = detectionText(item);
         item.shownVariant = variant;
     }
@@ -527,6 +574,7 @@
         ref.row.classList.add('err');
         ref.fsub.className = 'fsub bad';
         ref.fsub.textContent = message;
+        if (ref.fsum) ref.fsum.hidden = true;
         ref.fdet.textContent = t('file.notDetected');
     }
 
@@ -795,6 +843,7 @@
                 item.ref.fdet.textContent = t('file.notDetected');
             } else {
                 item.ref.fsub.textContent = humanSize(item.size) + ' · ' + t('file.converting');
+                if (item.ref.fsum) item.ref.fsum.hidden = true;
                 item.ref.fdet.textContent = t('file.detecting');
             }
             if (!item.dl) return;
@@ -1131,13 +1180,17 @@
         $('copyBtn').addEventListener('click', copyResult);
         $('txtBtn').addEventListener('click', downloadTxt);
 
-        /* Ö Ş Ç Ğ tugmalari: popover + belgini kursor joyiga qo'shish */
+        /* Ö Ş Ç Ğ tugmalari: bir bosishda belgi qo'shiladi, popover .open orqali
+           (hover ga bog'liq emas), aria-expanded holati yangilanadi. */
         var letterWrap = null;
         function closeLetterPop() {
             if (letterWrap) {
                 letterWrap.classList.remove('open');
                 var key = letterWrap.querySelector('.letter-key');
-                if (key) key.classList.remove('open');
+                if (key) {
+                    key.classList.remove('open');
+                    key.setAttribute('aria-expanded', 'false');
+                }
                 letterWrap = null;
             }
         }
@@ -1145,11 +1198,10 @@
             key.addEventListener('click', function () {
                 var wrap = key.closest('.key-wrap');
                 closeLetterPop();
-                if (letterWrap !== wrap) {
-                    letterWrap = wrap;
-                    wrap.classList.add('open');
-                    key.classList.add('open');
-                }
+                letterWrap = wrap;
+                wrap.classList.add('open');
+                key.classList.add('open');
+                key.setAttribute('aria-expanded', 'true');
                 var ch = key.getAttribute('data-insert');
                 var ta = $('src');
                 if (!ch) return;
@@ -1161,6 +1213,16 @@
         });
         document.addEventListener('click', function (e) {
             if (!e.target.closest('.key-wrap')) closeLetterPop();
+        });
+
+        $('sampleBtn').addEventListener('click', function () {
+            var ta = $('src');
+            if (ta.value.trim()) return;
+            ta.value = "O'zbekiston, shahar, choy, g'alaba";
+            ta.focus();
+            ta.setSelectionRange(ta.value.length, ta.value.length);
+            refresh();
+            scheduleTextHistory();
         });
 
         $('diffBtn').addEventListener('click', function () { setDiff(!state.diff, true); });
@@ -1191,6 +1253,12 @@
             $('histModal').showModal();
         });
         $('histClose').addEventListener('click', function () { $('histModal').close(); });
+        $('histDisable').addEventListener('click', function () {
+            state.noHistory = !state.noHistory;
+            storeSet(KEY.histOff, state.noHistory);
+            if (state.noHistory) storeSet(KEY.hist, []);
+            renderHistory();
+        });
         $('histClear').addEventListener('click', function () {
             storeSet(KEY.hist, []);
             renderHistory();
@@ -1343,6 +1411,7 @@
         });
 
         applyTheme();
+        syncHistoryToggle();
         setDiff(false);
         markCurrent($('zipMenu'), zipTarget);
         updateFileFoot();
