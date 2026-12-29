@@ -5,7 +5,13 @@ Boshqa barcha PDF vositalari bepul qoladi.
 
 ## 1) Arxitektura
 - `POST /webhook` — Telegram bot webhook (`@yerlikoglon_bot`):
-  - `/start`: `@yerlik_oglon_uz` kanalga obuna tugmasi + «Tekshirish va kod olish» tugmasi.
+  - `/start`: `@yerlik_oglon_uz` kanalga obuna tugmasi + «Tekshirish va kod olish» tugmasi
+    hamda «🐞 Xato haqida ma'lumot berish» / «💡 Taklif berish» tugmalari.
+  - `/start feedback` (saytdagi havola): faqat xato/taklif menyusi chiqadi. Foydalanuvchi xabar
+    va ixtiyoriy skrinshot yuboradi; xabar admin chatiga `#xato` yoki `#taklif` tegi bilan
+    yuboriladi, foydalanuvchiga «Rahmat, xabaringiz qabul qilindi!» javobi qaytadi.
+  - Admin chat: `ADMIN_CHAT_ID` secret i bo‘lsa o‘shanga, bo‘lmasa kanal egasiga (adminlar
+    ro‘yxatidan avtomatik) yuboriladi. Yetkazilmasa xabar KV da 7 kun saqlanadi.
   - `getChatMember` bilan a’zolik tekshiriladi (`member` / `administrator` / `creator` → OK).
   - Obuna tasdiqlansa `YERK-XXXX-XXXX` ko‘rinishidagi noyob 7 kunlik kod yaratilib KV ga saqlanadi
     (`created_at`, `expires_at = +7 kun`, `telegram_user_id`, `status: active`).

@@ -2,6 +2,12 @@
 const ALLOWED_ORIGIN = 'https://yerlikoglon.uz';
 const CODE_TTL_DAYS = 7;
 const KV_TTL_SEC = 60 * 60 * 24 * 30; // kod muddati tugagandan keyin ham 30 kun saqlanadi
+const FB_STATE_TTL_SEC = 60 * 60; // foydalanuvchi javob kutayotgan holat 1 soat
+const FB_FALLBACK_TTL_SEC = 60 * 60 * 24 * 7; // admin yetkazilmasa KV da 7 kun
+const FB_BUTTONS = {
+  bug: "🐞 Xato haqida ma'lumot berish",
+  idea: '💡 Taklif berish',
+};
 
 function corsHeaders() {
   return {
@@ -107,7 +113,24 @@ function userName(from) {
   return from.first_name || from.username || 'do‘st';
 }
 
-async function handleStart(env, chatId, from) {
+function feedbackKeyboard() {
+  return {
+    inline_keyboard: [
+      [{ text: FB_BUTTONS.bug, callback_data: 'fb_bug' }],
+      [{ text: FB_BUTTONS.idea, callback_data: 'fb_idea' }],
+    ],
+  };
+}
+
+async function handleStart(env, chatId, from, payload) {
+  if (payload === 'feedback') {
+    await tg(env, 'sendMessage', {
+      chat_id: chatId,
+      text: `Assalomu alaykum, ${userName(from)}!\n\nXato yoki taklifingizni yuborish uchun quyidagi tugmalardan birini tanlang:`,
+      reply_markup: feedbackKeyboard(),
+    });
+    return;
+  }
   const channel = env.CHANNEL_PUBLIC || (String(env.CHANNEL_ID || '').startsWith('@') ? String(env.CHANNEL_ID) : '');
   const channelUrl = channel ? `https://t.me/${channel.replace(/^@/, '')}` : null;
   const text =
@@ -118,11 +141,15 @@ PDF tahrirlash (Edit Text) funksiyasidan foydalanish uchun:
 2) «Tekshirish va kod olish» tugmasini bosing
 3) Olingan 7 kunlik kodni yerlikoglon.uz/pdf sahifasida kiriting
 
+Xato yoki taklifingiz bormi? Quyidagi tugmalar orqali yuboring.
+
 Eslatma: kanaldan chiqib ketsangiz, kod bekor qilinadi.`;
   const keyboard = {
     inline_keyboard: [
       ...(channelUrl ? [[{ text: '📢 Kanalga obuna bo‘lish', url: channelUrl }]] : []),
       [{ text: '✅ Tekshirish va kod olish', callback_data: 'check_sub' }],
+      [{ text: FB_BUTTONS.bug, callback_data: 'fb_bug' }],
+      [{ text: FB_BUTTONS.idea, callback_data: 'fb_idea' }],
     ],
   };
   await tg(env, 'sendMessage', { chat_id: chatId, text, reply_markup: keyboard });
@@ -173,22 +200,147 @@ Eslatma: kanaldan chiqib ketsangiz, kod bekor qilinadi.`;
   await tg(env, 'sendMessage', { chat_id: chatId, text, parse_mode: 'HTML' });
 }
 
+function fbStateKey(chatId) { return `fbstate:${chatId}`; }
+async function clearFeedbackState(env, chatId) {
+  try { await env.CODES_KV.delete(fbStateKey(chatId)); } catch { /* ignore */ }
+}
+
+async function handleFeedbackChoice(env, chatId, type, callbackQueryId) {
+  await env.CODES_KV.put(fbStateKey(chatId), type, { expirationTtl: FB_STATE_TTL_SEC });
+  if (callbackQueryId) {
+    await tg(env, 'answerCallbackQuery', {
+      callback_query_id: callbackQueryId,
+      text: type === 'bug' ? '🐞 Xato haqida ma’lumot yuboring' : '💡 Taklifingizni yozib yuboring',
+    });
+  }
+  const text = type === 'bug'
+    ? '🐞 Xato haqida ma’lumot yuboring.\n\nIltimos, qisqa yozing: qaysi sahifada va nima noto‘g‘ri ishladi. Skrinshot ham yuborishingiz mumkin.'
+    : '💡 Taklifingizni qisqa yozib yuboring.\n\nSkrinshot ham yuborishingiz mumkin.';
+  await tg(env, 'sendMessage', {
+    chat_id: chatId,
+    text,
+    reply_markup: { inline_keyboard: [[{ text: '❌ Bekor qilish', callback_data: 'fb_cancel' }]] },
+  });
+}
+
+async function resolveAdminChat(env) {
+  if (env.ADMIN_CHAT_ID) return String(env.ADMIN_CHAT_ID);
+  try {
+    const cached = await env.CODES_KV.get('config:admin_chat_id');
+    if (cached) return cached;
+    const channelId = env.CHANNEL_ID || (env.CHANNEL_PUBLIC ? '@' + env.CHANNEL_PUBLIC : '');
+    if (!channelId) return '';
+    const data = await tg(env, 'getChatAdministrators', { chat_id: channelId });
+    if (!data || !data.ok || !Array.isArray(data.result)) return '';
+    const human = data.result.find(a => a.user && !a.user.is_bot && a.status === 'creator')
+      || data.result.find(a => a.user && !a.user.is_bot);
+    if (!human) return '';
+    const id = String(human.user.id);
+    await env.CODES_KV.put('config:admin_chat_id', id, { expirationTtl: 60 * 60 * 24 });
+    return id;
+  } catch {
+    return '';
+  }
+}
+
+function feedbackHeader(type, from) {
+  const tag = type === 'bug' ? '#xato' : '#taklif';
+  const name = [from.first_name, from.last_name].filter(Boolean).join(' ') || '—';
+  const user = from.username ? ` (@${from.username})` : '';
+  return { tag, text: `${tag}\n👤 ${name}${user}\n🆔 ${from.id}` };
+}
+
+async function deliverFeedback(env, chatId, from, msg, type) {
+  const header = feedbackHeader(type, from);
+  const adminChat = await resolveAdminChat(env);
+  let delivered = false;
+
+  if (adminChat) {
+    if (msg.text) {
+      const body = msg.text.length > 3500 ? msg.text.slice(0, 3500) + '…' : msg.text;
+      const res = await tg(env, 'sendMessage', {
+        chat_id: adminChat,
+        text: `${header.text}\n\n${body}`,
+        disable_web_page_preview: true,
+      });
+      delivered = !!(res && res.ok);
+    } else if (msg.photo || msg.document || msg.video || msg.animation || msg.voice || msg.audio) {
+      const base = header.text;
+      const full = msg.caption ? `${base}\n\n${msg.caption}` : base;
+      const caption = full.length > 1024 ? full.slice(0, 1023) + '…' : full;
+      const res = await tg(env, 'copyMessage', {
+        chat_id: adminChat,
+        from_chat_id: chatId,
+        message_id: msg.message_id,
+        caption,
+      });
+      delivered = !!(res && res.ok);
+    }
+  }
+
+  if (!delivered) {
+    // Admin vaqtincha mavjud bo‘lmasa, xabarni KV da saqlab qo‘yamiz (matn logga chiqarilmaydi).
+    try {
+      const rec = {
+        type,
+        tag: header.tag,
+        user_id: from.id,
+        username: from.username || '',
+        name: [from.first_name, from.last_name].filter(Boolean).join(' '),
+        chat_id: chatId,
+        message_id: msg.message_id,
+        text: msg.text || '',
+        caption: msg.caption || '',
+        has_photo: !!msg.photo,
+        has_document: !!msg.document,
+        created_at: new Date().toISOString(),
+      };
+      await env.CODES_KV.put(`feedback:${now()}:${from.id}`, JSON.stringify(rec), { expirationTtl: FB_FALLBACK_TTL_SEC });
+    } catch { /* ignore */ }
+    console.log('feedback delivery failed');
+  }
+  return delivered;
+}
+
 async function handleTelegramUpdate(env, update) {
   if (update.message) {
     const msg = update.message;
     const chatId = msg.chat && msg.chat.id;
     const from = msg.from;
     const text = (msg.text || '').trim();
-    if (!chatId || !from) return;
+    if (!chatId || !from || from.is_bot) return;
     if (text === '/start' || text.startsWith('/start ')) {
-      await handleStart(env, chatId, from);
+      await clearFeedbackState(env, chatId);
+      await handleStart(env, chatId, from, text.slice(6).trim());
       return;
     }
     if (text === '/code' || text === '/mycode') {
+      await clearFeedbackState(env, chatId);
       await handleCheckSub(env, chatId, from.id, null);
       return;
     }
-    await tg(env, 'sendMessage', { chat_id: chatId, text: 'Kod olish uchun /start buyrug‘ini yuboring.' });
+    const pending = await env.CODES_KV.get(fbStateKey(chatId));
+    if (pending === 'bug' || pending === 'idea') {
+      if (text.startsWith('/')) {
+        await clearFeedbackState(env, chatId);
+        await tg(env, 'sendMessage', { chat_id: chatId, text: 'Xabar yuborilmadi. Menyu uchun /start buyrug‘ini yuboring.' });
+        return;
+      }
+      const hasContent = !!text || !!(msg.photo || msg.document || msg.video || msg.animation || msg.voice || msg.audio || msg.sticker);
+      if (!hasContent) {
+        await tg(env, 'sendMessage', { chat_id: chatId, text: 'Iltimos, qisqa matn yozing yoki skrinshot yuboring.' });
+        return;
+      }
+      if (msg.sticker || msg.animation) {
+        await tg(env, 'sendMessage', { chat_id: chatId, text: 'Iltimos, matn yoki skrinshot (rasm/hujjat) yuboring.' });
+        return;
+      }
+      await deliverFeedback(env, chatId, from, msg, pending);
+      await clearFeedbackState(env, chatId);
+      await tg(env, 'sendMessage', { chat_id: chatId, text: '✅ Rahmat, xabaringiz qabul qilindi!' });
+      return;
+    }
+    await tg(env, 'sendMessage', { chat_id: chatId, text: 'Menyu uchun /start buyrug‘ini yuboring.' });
     return;
   }
 
@@ -196,7 +348,18 @@ async function handleTelegramUpdate(env, update) {
     const cq = update.callback_query;
     const chatId = cq.message && cq.message.chat && cq.message.chat.id;
     if (cq.data === 'check_sub' && chatId && cq.from) {
+      await clearFeedbackState(env, chatId);
       await handleCheckSub(env, chatId, cq.from.id, cq.id);
+      return;
+    }
+    if ((cq.data === 'fb_bug' || cq.data === 'fb_idea') && chatId && cq.from) {
+      await handleFeedbackChoice(env, chatId, cq.data === 'fb_bug' ? 'bug' : 'idea', cq.id);
+      return;
+    }
+    if (cq.data === 'fb_cancel' && chatId && cq.from) {
+      await clearFeedbackState(env, chatId);
+      if (cq.id) await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Bekor qilindi.' });
+      await tg(env, 'sendMessage', { chat_id: chatId, text: 'Bekor qilindi. Yangi xabar uchun /start buyrug‘ini yuboring.' });
       return;
     }
     if (cq.id) await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Noma’lum amal.' });

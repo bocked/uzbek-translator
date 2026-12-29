@@ -807,6 +807,22 @@
             "アクセス数：",
             "방문 수:"
         ],
+        'footer.feedback': [
+            "Xato yoki taklif bormi? @yerlikoglon_bot",
+            "Xato yoki taklif bormi? @yerlikoglon_bot",
+            "Хато ёки таклиф борми? @yerlikoglon_bot",
+            "Нашли ошибку или есть идея? @yerlikoglon_bot",
+            "Found a bug or have an idea? @yerlikoglon_bot",
+            "Qátelik yamasa usınıs bar ma? @yerlikoglon_bot",
+            "Hata veya öneri mi var? @yerlikoglon_bot",
+            "Қате немесе ұсыныс бар ма? @yerlikoglon_bot",
+            "Ката же сунуш барбы? @yerlikoglon_bot",
+            "Хато ё пешниҳод доред? @yerlikoglon_bot",
+            "Ýalňyşlyk ýa-da teklip barmy? @yerlikoglon_bot",
+            "发现错误或有建议？@yerlikoglon_bot",
+            "エラーや提案がありますか？@yerlikoglon_bot",
+            "오류나 제안이 있으신가요? @yerlikoglon_bot"
+        ],
         'lang.aria': [
             "Tilni tanlash",
             "Tilni tanlaş",

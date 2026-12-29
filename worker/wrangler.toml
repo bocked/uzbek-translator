@@ -20,3 +20,5 @@ CHANNEL_ID = "@yerlik_oglon_uz"
 # Secrets (DO NOT put values here). Set via:
 #   npx wrangler secret put BOT_TOKEN
 #   npx wrangler secret put WEBHOOK_SECRET   (optional but recommended)
+#   npx wrangler secret put ADMIN_CHAT_ID    (optional: feedback boradigan admin chat ID;
+#                                             bo‘sh bo‘lsa kanal egasi avtomatik aniqlanadi)
