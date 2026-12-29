@@ -23,6 +23,8 @@ desktop.ini
 
 # Maxfiy fayllar
 .env
+*.env
+.yerlikoglon.env
 *.pem
 *.key
 

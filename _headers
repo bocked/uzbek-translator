@@ -1,3 +1,13 @@
+# Barcha javoblar uchun xavfsizlik headerlari
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://*.yandex.ru https://*.yandex.com https://*.yandex.net https://yastatic.net https://*.yastatic.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.yandex.ru https://*.yandex.com https://*.yandex.net https://yastatic.net https://*.yastatic.net; font-src 'self'; connect-src 'self' https://api.open-meteo.com https://abacus.jasoncameron.dev https://edit-api.yerlikoglon.uz https://*.yandex.ru https://*.yandex.com https://*.yandex.net https://yastatic.net https://*.yastatic.net; frame-src 'self' https://*.yandex.ru https://*.yandex.com https://*.yandex.net https://yastatic.net; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  ! Access-Control-Allow-Origin
+
 # AI agentlar uchun manifestlar — har doim JSON, hech qachon HTML emas.
 # Content-Type shu yerda majburiy belgilanadi, shuning uchun SPA fallback
 # (index.html) bu yo'llarga ta'sir qilmaydi.
@@ -6,19 +16,16 @@
   Content-Type: application/json; charset=utf-8
   X-Content-Type-Options: nosniff
   Cache-Control: public, max-age=0, must-revalidate
-  Access-Control-Allow-Origin: *
 
 /.well-known/ai-catalog.json
   Content-Type: application/json; charset=utf-8
   X-Content-Type-Options: nosniff
   Cache-Control: public, max-age=0, must-revalidate
-  Access-Control-Allow-Origin: *
 
 /llms.txt
   Content-Type: text/plain; charset=utf-8
   X-Content-Type-Options: nosniff
   Cache-Control: public, max-age=0, must-revalidate
-  Access-Control-Allow-Origin: *
 
 /robots.txt
   Content-Type: text/plain; charset=utf-8
