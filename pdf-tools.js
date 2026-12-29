@@ -102,7 +102,7 @@
               '</div>' +
               '<label class="field" style="margin-top:14px;display:flex;">' +
                 '<span data-i18n="gate.codeLabel"></span>' +
-                '<input id="gateCode" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="gate.placeholder" style="text-transform:uppercase;letter-spacing:.04em">' +
+                '<input id="gateCode" type="text" class="ym-hide-content ym-disable-keys" autocomplete="off" spellcheck="false" data-i18n-placeholder="gate.placeholder" style="text-transform:uppercase;letter-spacing:.04em">' +
               '</label>' +
               '<div class="modal-row">' +
                 '<button type="button" class="btn primary" id="gateVerify" data-i18n="gate.verify"></button>' +
@@ -587,6 +587,7 @@
 
             var range = document.createElement('input');
             range.type = 'text';
+            range.className = 'ym-hide-content ym-disable-keys';
             range.placeholder = t('split.rangePh');
             range.setAttribute('data-i18n-placeholder', 'split.rangePh');
             var ropt = el('div', 'opts');
@@ -965,7 +966,7 @@
         var pageSel = document.createElement('select');
 
         /* overlay controls */
-        var textInp = document.createElement('input'); textInp.type='text'; textInp.value='NUSXA';
+        var textInp = document.createElement('input'); textInp.type='text'; textInp.value='NUSXA'; textInp.className='ym-hide-content ym-disable-keys';
         var sizeInp = document.createElement('input'); sizeInp.type='number'; sizeInp.min='8'; sizeInp.max='96'; sizeInp.value='22';
         var colorInp = document.createElement('input'); colorInp.type='color'; colorInp.value='#c2453a';
         var stampInput = document.createElement('input'); stampInput.type='file'; stampInput.accept='image/png,image/jpeg,image/webp'; stampInput.hidden=true;
@@ -1436,7 +1437,7 @@
                     var inp = null;
                     if (editingId === b.id) {
                         inp = document.createElement('input');
-                        inp.type = 'text'; inp.className = 'text-edit';
+                        inp.type = 'text'; inp.className = 'text-edit ym-hide-content ym-disable-keys';
                         inp.value = e.text;
                         inp.setAttribute('spellcheck', 'false');
                         applyTextStyle(inp, e);
@@ -1552,7 +1553,7 @@
             var hPos = select([['left', '', 'num.left'], ['center', '', 'num.center'], ['right', '', 'num.right']], 'center');
             var wmOn = makeSwitch('wm.enable', false);
             var wmText = document.createElement('input');
-            wmText.type = 'text'; wmText.value = 'NUSXA';
+            wmText.type = 'text'; wmText.value = 'NUSXA'; wmText.className = 'ym-hide-content ym-disable-keys';
             var wmOp = document.createElement('input');
             wmOp.type = 'range'; wmOp.min = '0.05'; wmOp.max = '1'; wmOp.step = '0.05'; wmOp.value = '0.3';
             var wmAng = select([['diag', '', 'wm.diagonal'], ['flat', '', 'wm.flat']], 'diag');

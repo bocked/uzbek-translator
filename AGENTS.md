@@ -37,7 +37,7 @@ Bu fayl `yerlikoglon.uz` loyihasini boshqaruvchi har bir AI agent / sessiya uchu
 ### Git
 1. Ish boshida `git status` va `git pull` bilan `main` yangilanadi.
 2. Faqat kerakli fayllar o‘zgartiriladi; sintaksis/tekshiruvdan o‘tadi.
-3. `git add` → aniq commit → `git push origin main`; natija qisqa xabar qilinadi.
+3. `git add` → aniq commit; `git push origin main` faqat foydalanuvchining aniq tasdig‘idan keyin bajariladi; natija qisqa xabar qilinadi.
 
 ### Deploy oldidan tekshiruv
 - O‘zgartirilgan fayllar ro‘yxati va `git diff` ko‘zdan kechiriladi.
@@ -54,3 +54,13 @@ Bu fayl `yerlikoglon.uz` loyihasini boshqaruvchi har bir AI agent / sessiya uchu
 - `wrangler.toml` ga haqiqiy secret qiymatlari yozilmaydi.
 - Webhook yangilanganda: yangi `WEBHOOK_SECRET` o‘rnatish → Telegram’ga `setWebhook` (`message`, `callback_query`, `chat_member`) → secret bilan/sekretsiz `/webhook` javobini tekshirish.
 - KV kalitlarini o‘qishda foydalanuvchi ma’lumotlarini chatga chiqarma; faqat son/holat xabar qilinadi.
+
+## 5. Konverter, maxfiylik va skillar (qo‘shimcha)
+- `yerlikoglon.uz` — o‘zbek yozuv konvertori (kirill, amaldagi lotin, yangi lotin) hamda DOCX/XLSX va PDF vositalari. Sayt client-side ishlaydi; Cloudflare Pages va PRO tekshiruvi uchun kichik Worker mavjud.
+- Foydalanuvchi matni va fayllari brauzerdan chiqmaydi.
+- Mavjud stekni saqlang: yangi framework, build qadami yoki kutubxona faqat foydalanuvchi so‘raganda qo‘shiladi.
+- O‘zgartirishdan oldin tegishli fayllarni o‘qing; vazifani hal qiladigan eng kichik o‘zgartirish kiriting.
+- `main` ga push va production deploy faqat foydalanuvchining aniq tasdig‘idan keyin bajariladi.
+- Secret yoki PRO kodlarini hech qachon commit qilmang.
+- Tekshirilmagan xatti-harakatni hisobotda "tekshirilmadi" deb belgilang.
+- Skillar: UI yoki CSS — `human-ui`; har qanday JS o‘zgarishi — `clean-code`; konversiya, DOCX, XLSX — `converter-testing`; headers, analitika, storage, Worker, vendor kutubxonalar — `privacy-security`.

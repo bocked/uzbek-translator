@@ -43,7 +43,8 @@
         try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ }
     }
 
-    var textOpts = storeGet(KEY.text, { links: true, apos: false, spaces: false }) || {};
+    var DEFAULT_TEXT_OPTS = { links: true, apos: false, spaces: false, exceptions: '' };
+    var textOpts = storeGet(KEY.text, DEFAULT_TEXT_OPTS) || {};
     var savedMode = storeGet(KEY.mode, null);
     var savedDir = { from: 'auto', to: 'yangi' };
     if (savedMode && typeof savedMode === 'object') {
@@ -59,11 +60,19 @@
         keepLinks: textOpts.links !== false,
         aposFix: !!textOpts.apos,
         spacesFix: !!textOpts.spaces,
+        exceptions: typeof textOpts.exceptions === 'string' ? textOpts.exceptions : '',
         theme: storeGet(KEY.theme, 'light') === 'dark' ? 'dark' : 'light',
         diff: false
     };
+    var MAX_FILE_BYTES = Convert.MAX_FILE_BYTES || 20 * 1024 * 1024;
+    var MAX_FILE_MB = Math.round(MAX_FILE_BYTES / 1024 / 1024);
     var fileItems = [];
     var pending = 0;
+    var worker = null;
+    var workerBroken = false;
+    var workerSeq = 0;
+    var workerPending = {};
+    var lastTextMeta = null;
     var zipTarget = 'yangi';
     var menuSeq = 0;
     var toastTimer = null;
@@ -76,7 +85,27 @@
     var APOS_ALL = /['\u2018\u2019\u02BB\u02BC\u0060\u00B4\u2032]/g;
     var APOS_STD = '\u02BC';
 
-    function cleanText(s) {
+    function exceptionList() {
+        return String(state.exceptions || '')
+            .split(/[,\n;]+/)
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean);
+    }
+
+    function protectOpts() {
+        return { keepLinks: state.keepLinks, exceptions: exceptionList() };
+    }
+
+    function storeTextOpts() {
+        storeSet(KEY.text, {
+            links: state.keepLinks,
+            apos: state.aposFix,
+            spaces: state.spacesFix,
+            exceptions: state.exceptions
+        });
+    }
+
+    function cleanSegment(s) {
         if (state.aposFix) s = s.replace(APOS_ALL, APOS_STD);
         if (state.spacesFix) {
             s = s.replace(/\r\n?/g, '\n')
@@ -88,8 +117,26 @@
         return s;
     }
 
+    /* Tozalash faqat himoyalanmagan bo'laklarga qo'llanadi: URL, kod va
+       istisnolar ichidagi apostrof/bo'shliqlar o'zgartirilmaydi. */
+    function cleanText(s) {
+        if (!state.aposFix && !state.spacesFix) return s;
+        var ranges = AlifboCore.findProtectedRanges(s, protectOpts());
+        if (!ranges.length) return cleanSegment(s);
+
+        var out = '';
+        var last = 0;
+        for (var i = 0; i < ranges.length; i++) {
+            var r = ranges[i];
+            if (r.start > last) out += cleanSegment(s.slice(last, r.start));
+            out += s.slice(r.start, r.end);
+            last = r.end;
+        }
+        if (last < s.length) out += cleanSegment(s.slice(last));
+        return out;
+    }
+
     /* ---------------------------------------------------------- diff (farq) */
-    var LINK_RE = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
     var NEW_LETTER_RE = /[öşçğÖŞÇĞ]/;
     function escHtml(s) {
         return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -110,20 +157,15 @@
         return AlifboCore.convertWithMap(text, core);
     }
 
-    function convertSafe(text, core, keepLinks) {
-        if (!core) return text;
-        if (core !== 'orqaga+kirillga') {
-            return AlifboCore.convertTextSafe(text, core, { keepLinks: keepLinks });
+    function convertTextMeta(text, core, opts) {
+        if (!core) {
+            var map = new Array(text.length);
+            for (var i = 0; i < text.length; i++) map[i] = i;
+            return { out: text, map: map, exceptions: 0, ranges: [] };
         }
-        if (keepLinks === false) return convertSpan(text, core).out;
-        var out = '', last = 0, m;
-        LINK_RE.lastIndex = 0;
-        while ((m = LINK_RE.exec(text)) !== null) {
-            out += convertSpan(text.slice(last, m.index), core).out + m[0];
-            last = m.index + m[0].length;
-        }
-        out += convertSpan(text.slice(last), core).out;
-        return out;
+        return AlifboCore.protectAndMap(text, function (seg) {
+            return convertSpan(seg, core);
+        }, opts);
     }
 
     function effectiveDir(source) {
@@ -140,39 +182,16 @@
         };
     }
 
-    function buildDiff(source, out, core, keepLinks) {
+    function buildDiff(source, out, meta) {
+        if (!meta || !meta.map || meta.map.length !== out.length) return escHtml(out);
         var changed = new Array(out.length).fill(false);
-        var segs = [];
-        var last = 0, m;
-
-        if (!keepLinks) {
-            segs.push({ text: source, protect: false });
-        } else {
-            LINK_RE.lastIndex = 0;
-            while ((m = LINK_RE.exec(source)) !== null) {
-                if (m.index > last) segs.push({ text: source.slice(last, m.index), protect: false });
-                segs.push({ text: m[0], protect: true });
-                last = m.index + m[0].length;
+        for (var k = 0; k < out.length; k++) {
+            var si = meta.map[k];
+            if (si === undefined || si < 0 || si >= source.length ||
+                source.charAt(si) !== out.charAt(k)) {
+                changed[k] = true;
             }
-            if (last < source.length) segs.push({ text: source.slice(last), protect: false });
         }
-
-        var pos = 0;
-        for (var s = 0; s < segs.length; s++) {
-            var seg = segs[s];
-            if (seg.protect) { pos += seg.text.length; continue; }
-            var res = convertSpan(seg.text, core);
-            if (pos + res.out.length > out.length) return escHtml(out);
-            for (var k = 0; k < res.out.length; k++) {
-                var si = res.map[k];
-                if (si === undefined || si < 0 || si >= seg.text.length ||
-                    seg.text.charAt(si) !== res.out.charAt(k)) {
-                    changed[pos + k] = true;
-                }
-            }
-            pos += res.out.length;
-        }
-        if (pos !== out.length) return escHtml(out);
 
         var html = '';
         var i = 0;
@@ -200,11 +219,13 @@
         var dst = $('dst');
         var source = cleanText(src.value);
         var dir = effectiveDir(source);
-        var out = convertSafe(source, dir.core, state.keepLinks);
+        var meta = convertTextMeta(source, dir.core, protectOpts());
+        var out = meta.out;
+        lastTextMeta = meta;
 
         dst.value = out;
         if (state.diff) {
-            $('diffView').innerHTML = buildDiff(source, out, dir.core, state.keepLinks);
+            $('diffView').innerHTML = buildDiff(source, out, meta);
         }
 
         var words = source.trim() ? source.trim().split(/\s+/).length : 0;
@@ -509,12 +530,125 @@
         ref.fdet.textContent = t('file.notDetected');
     }
 
+    /* ------------------------------------------------ Web Worker konvertor */
+    var WORKER_PATH = 'convert-worker.js';
+
+    function failWorkerQueue(err) {
+        var pendingJobs = workerPending;
+        workerPending = {};
+        Object.keys(pendingJobs).forEach(function (id) {
+            try { pendingJobs[id].reject(err); } catch (e) { /* ignore */ }
+        });
+        if (worker) {
+            try { worker.terminate(); } catch (e) { /* ignore */ }
+            worker = null;
+        }
+    }
+
+    function getWorker() {
+        if (workerBroken || typeof Worker === 'undefined') return null;
+        if (worker) return worker;
+        try {
+            worker = new Worker(WORKER_PATH);
+        } catch (e) {
+            workerBroken = true;
+            worker = null;
+            return null;
+        }
+        worker.onmessage = function (e) {
+            var d = e.data || {};
+            var job = workerPending[d.id];
+            if (!job) return;
+            delete workerPending[d.id];
+            if (d.ok) {
+                var res = d.result || {};
+                var mime = res.kind === 'docx'
+                    ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                    : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+                job.resolve({
+                    blob: new Blob([d.buffer], { type: mime }),
+                    kind: res.kind,
+                    from: res.from,
+                    to: res.to,
+                    mode: res.mode,
+                    detected: res.detected,
+                    changedParts: res.changedParts,
+                    exceptions: res.exceptions || 0,
+                    textChars: res.textChars || 0,
+                    textWords: res.textWords || 0
+                });
+            } else {
+                var err = new Error((d.error && d.error.message) || 'Konvertatsiya xatosi');
+                if (d.error && d.error.code) err.code = d.error.code;
+                job.reject(err);
+            }
+        };
+        worker.onerror = function () {
+            workerBroken = true;
+            var err = new Error('Worker ishlamadi');
+            err.workerFailure = true;
+            failWorkerQueue(err);
+        };
+        return worker;
+    }
+
+    function convertInWorker(file, opts) {
+        return file.arrayBuffer().then(function (buffer) {
+            return new Promise(function (resolve, reject) {
+                var w = getWorker();
+                if (!w) {
+                    var unavailable = new Error('Worker mavjud emas');
+                    unavailable.workerFailure = true;
+                    reject(unavailable);
+                    return;
+                }
+                var id = ++workerSeq;
+                workerPending[id] = { resolve: resolve, reject: reject };
+                try {
+                    w.postMessage({
+                        id: id,
+                        buffer: buffer,
+                        mime: file.type || '',
+                        to: opts.to,
+                        keepLinks: opts.keepLinks,
+                        exceptions: opts.exceptions || []
+                    }, [buffer]);
+                } catch (e) {
+                    delete workerPending[id];
+                    workerBroken = true;
+                    var postErr = new Error('Worker ga yuborib bo\u02BBlmadi');
+                    postErr.workerFailure = true;
+                    reject(postErr);
+                }
+            });
+        });
+    }
+
+    /* Og'ir konvertatsiya Web Worker'da; Worker ishlamasa asosiy oqimga
+       qaytamiz (funksional zaxira). */
+    function convertFile(file, opts) {
+        if (workerBroken || typeof Worker === 'undefined') return Convert.convertBlob(file, opts);
+        return convertInWorker(file, opts).catch(function (e) {
+            if (!e || !e.workerFailure) throw e;
+            return Convert.convertBlob(file, opts);
+        });
+    }
+
+    function friendlyError(e) {
+        if (e && e.code === 'TOO_BIG') return t('file.tooBig', { n: 1, max: MAX_FILE_MB });
+        return e && e.message ? e.message : t('file.unknown');
+    }
+
     /* ------------------------------------------- variantlar (kerak paytda) */
     function prepareVariant(item, to) {
         if (item.variants[to]) return Promise.resolve(item.variants[to]);
         if (item.pending[to]) return item.pending[to];
 
-        var p = Convert.convertBlob(item.file, { to: to })
+        var p = convertFile(item.file, {
+            to: to,
+            keepLinks: state.keepLinks,
+            exceptions: exceptionList()
+        })
             .then(function (res) {
                 if (!item.from && res.detected) {
                     item.from = res.from;
@@ -527,6 +661,7 @@
                     blob: res.blob,
                     outName: Convert.outputName(item.name, { to: res.to }),
                     parts: res.changedParts,
+                    exceptions: res.exceptions || 0,
                     from: res.from,
                     detected: res.detected,
                     mode: res.mode
@@ -622,7 +757,7 @@
                 recordHistory({ kind: 'file', label: v.outName, to: item.chosen });
             })
             .catch(function (e) {
-                toast(t('toast.fail', { msg: e && e.message ? e.message : e }));
+                toast(t('toast.fail', { msg: friendlyError(e) }));
             })
             .then(function () { btn.disabled = false; });
     }
@@ -765,7 +900,7 @@
                 addDownloadButtons(item);
             })
             .catch(function (e) {
-                item.error = e && e.message ? e.message : t('file.unknown');
+                item.error = friendlyError(e);
                 markError(item.ref, item.error);
             })
             .then(function () {
@@ -781,11 +916,16 @@
 
         var files = [];
         var skipped = 0;
+        var tooBig = 0;
         all.forEach(function (f) {
-            if (/\.(docx|xlsx)$/i.test(f.name)) files.push(f);
-            else skipped++;
+            if (!/\.(docx|xlsx)$/i.test(f.name)) skipped++;
+            else if (f.size > MAX_FILE_BYTES) tooBig++;
+            else files.push(f);
         });
-        if (skipped) toast(t('file.skipped', { n: skipped }));
+        var warnings = [];
+        if (skipped) warnings.push(t('file.skipped', { n: skipped }));
+        if (tooBig) warnings.push(t('file.tooBig', { n: tooBig, max: MAX_FILE_MB }));
+        if (warnings.length) toast(warnings.join(' · '));
         if (!files.length) return;
 
         var done = 0;
@@ -844,7 +984,7 @@
                 recordHistory({ kind: 'zip', label: ZIP_NAME[to], to: to });
             })
             .catch(function (e) {
-                toast(t('toast.zipFail', { msg: e && e.message ? e.message : e }));
+                toast(t('toast.zipFail', { msg: friendlyError(e) }));
             })
             .then(function () {
                 btn.disabled = false;
@@ -965,20 +1105,26 @@
         $('optLinks').checked = state.keepLinks;
         $('optApos').checked = state.aposFix;
         $('optSpaces').checked = state.spacesFix;
+        $('optExceptions').value = state.exceptions;
         $('optLinks').addEventListener('change', function () {
             state.keepLinks = this.checked;
-            storeSet(KEY.text, { links: state.keepLinks, apos: state.aposFix, spaces: state.spacesFix });
+            storeTextOpts();
             refresh();
         });
         $('optApos').addEventListener('change', function () {
             state.aposFix = this.checked;
-            storeSet(KEY.text, { links: state.keepLinks, apos: state.aposFix, spaces: state.spacesFix });
+            storeTextOpts();
             refresh();
         });
         $('optSpaces').addEventListener('change', function () {
             state.spacesFix = this.checked;
-            storeSet(KEY.text, { links: state.keepLinks, apos: state.aposFix, spaces: state.spacesFix });
+            storeTextOpts();
             refresh();
+        });
+        $('optExceptions').addEventListener('input', function () {
+            state.exceptions = this.value;
+            storeTextOpts();
+            scheduleRefresh();
         });
 
         $('pasteBtn').addEventListener('click', doPaste);

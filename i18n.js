@@ -532,6 +532,22 @@
             "複数ファイル",
             "여러 파일"
         ],
+        'drop.limit': [
+            "20 MB gacha",
+            "20 MB qadar",
+            "20 МБ гача",
+            "до 20 МБ",
+            "up to 20 MB",
+            "20 MB ǵa shekem",
+            "20 MB'a kadar",
+            "20 МБ-қа дейін",
+            "20 МБ чейин",
+            "то 20 МБ",
+            "20 MB çenli",
+            "最大 20 MB",
+            "最大 20 MB",
+            "최대 20 MB"
+        ],
         'zip.group': [
             "ZIP yuklab olish",
             "ZIP yuklab oliş",
@@ -1639,6 +1655,22 @@
             "{n} 個のファイルは .docx/.xlsx ではありません",
             "{n}개 파일이 .docx/.xlsx 형식이 아닙니다"
         ],
+        'file.tooBig': [
+            "{n} ta fayl {max} MB dan katta — qabul qilinmadi",
+            "{n} ta fayl {max} MB dan katta — qabul qılinmadı",
+            "{n} та файл {max} МБ дан катта — қабул қилинмади",
+            "Файлов больше {max} МБ: {n} — не принято",
+            "{n} file(s) exceed {max} MB — not accepted",
+            "{n} fayl {max} MB dan úlken — qabıl etilmedi",
+            "{n} dosya {max} MB sınırından büyük — kabul edilmedi",
+            "{n} файл {max} МБ-тан үлкен — қабылданбады",
+            "{n} файл {max} МБ дан чоң — кабыл алынган жок",
+            "{n} файл аз {max} МБ калонтар — қабул нашуд",
+            "{n} faýl {max} MB-dan uly — kabul edilmedi",
+            "{n} 个文件超过 {max} MB — 未被接受",
+            "{n} 件のファイルが {max} MB を超えています — 受け付けられません",
+            "{n}개 파일이 {max} MB를 초과했습니다 — 허용되지 않음"
+        ],
         'file.ready': [
             "Tayyor: {n} ta fayl",
             "Tayyor: {n} ta fayl",
@@ -1736,6 +1768,38 @@
             "清理空格",
             "余分な空白を整理する",
             "공백 정리"
+        ],
+        'opt.exceptions': [
+            "Istisno so'zlar (vergul bilan)",
+            "İstisno sözler (vergül menen)",
+            "Истисно сўзлар (вергул билан)",
+            "Слова-исключения (через запятую)",
+            "Exceptions (comma-separated)",
+            "Istisno sózler (vergul menen)",
+            "İstisna kelimeler (virgülle)",
+            "Ерекше сөздер (үтірмен)",
+            "Өзгөчө сөздөр (үтүр менен)",
+            "Калимаҳои истисно (бо вергул)",
+            "Istisna sözler (vergul bilen)",
+            "例外词（逗号分隔）",
+            "例外語（カンマ区切り）",
+            "예외 단어 (쉼표로 구분)"
+        ],
+        'opt.exceptionsPh': [
+            "masalan: shahar, choy",
+            "meselen: şahar, çoy",
+            "масалан: шаҳар, чой",
+            "например: shahar, choy",
+            "e.g. shahar, choy",
+            "mısalı: shahar, shay",
+            "örneğin: shahar, çay",
+            "мысалы: shahar, шай",
+            "мисалы: shahar, чай",
+            "масалан: shahar, чой",
+            "meselem: shahar, çaý",
+            "例如：shahar, choy",
+            "例：shahar, choy",
+            "예: shahar, choy"
         ],
         'btn.paste': [
             "Joylashtirish",

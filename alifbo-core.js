@@ -253,23 +253,167 @@
         return convertWithMap(text, mode, opts).out;
     }
 
-    /* --- havola / e-pochta manzillarini saqlab qolish --------------------- */
-    var LINK_RE = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
+    /* --- Aqlli istisnolar (Smart Bypass) ----------------------------------
+       URL, e-pochta, telefon raqamlari, <code>/<pre>/kod bloklari va
+       foydalanuvchi bergan istisno so'zlar o'girilmaydi. Har bir istisno
+       bo'lak alohida hisoblanadi (exceptions).
+    ---------------------------------------------------------------------- */
+    var PROTECT_URL_RE = /(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
+    var PROTECT_EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
+    var PROTECT_FENCE_TICK_RE = /```[\s\S]*?(?:```|$)/g;
+    var PROTECT_FENCE_TILDE_RE = /~~~[\s\S]*?(?:~~~|$)/g;
+    var PROTECT_PRE_RE = /<pre\b[^>]*>[\s\S]*?<\/pre\s*>/gi;
+    var PROTECT_CODE_RE = /<code\b[^>]*>[\s\S]*?<\/code\s*>/gi;
+    var PROTECT_INLINE_CODE_RE = /`[^`\n]+`/g;
+    var PROTECT_PHONE_INTL_RE = /\+\d{1,3}(?:[\s().-]*\d){6,14}(?!\d)/g;
+    var PROTECT_PHONE_LOCAL_RE = /(?<![\d+])(?:(?:8|998)[\s.-]?)?(?:\(?\d{2,3}\)?[\s.-]+)\d{3}[\s.-]+\d{2}[\s.-]+\d{2}(?!\d)/g;
+
+    function trimProtectedUrl(url) {
+        var end = url.length;
+        while (end > 0 && /[.,;:!?]/.test(url.charAt(end - 1))) end--;
+        var head = url.slice(0, end);
+        var opens = (head.match(/\(/g) || []).length;
+        var closes = (head.match(/\)/g) || []).length;
+        while (end > 0 && head.charAt(head.length - 1) === ')' && closes > opens) {
+            end--;
+            head = url.slice(0, end);
+            closes--;
+        }
+        return head;
+    }
+
+    function exceptionItems(opts) {
+        var raw = opts && (opts.exceptions || opts.keepWords);
+        if (typeof raw === 'string') raw = raw.split(/[,\n;]+/);
+        if (!Array.isArray(raw)) return [];
+        var seen = {};
+        var out = [];
+        for (var i = 0; i < raw.length; i++) {
+            var s = String(raw[i] == null ? '' : raw[i]).trim();
+            if (!s || seen[s]) continue;
+            seen[s] = 1;
+            out.push(s);
+        }
+        out.sort(function (a, b) { return b.length - a.length; });
+        return out;
+    }
+
+    function collectProtected(re, text, type, priority, out, mapMatch) {
+        re.lastIndex = 0;
+        var m;
+        while ((m = re.exec(text)) !== null) {
+            if (m[0].length === 0) { re.lastIndex++; continue; }
+            var hit = mapMatch ? mapMatch(m) : { start: m.index, end: m.index + m[0].length };
+            if (hit && hit.end > hit.start) {
+                out.push({ start: hit.start, end: hit.end, type: type, priority: priority });
+            }
+        }
+    }
+
+    function findProtectedRanges(text, opts) {
+        text = String(text || '');
+        if (!text) return [];
+        opts = opts || {};
+        if (opts.keepLinks === false || opts.smartBypass === false || opts.protect === false) return [];
+
+        var cands = [];
+        collectProtected(PROTECT_FENCE_TICK_RE, text, 'code', 10, cands, null);
+        collectProtected(PROTECT_FENCE_TILDE_RE, text, 'code', 10, cands, null);
+        collectProtected(PROTECT_PRE_RE, text, 'code', 9, cands, null);
+        collectProtected(PROTECT_CODE_RE, text, 'code', 9, cands, null);
+        collectProtected(PROTECT_INLINE_CODE_RE, text, 'code', 8, cands, null);
+        collectProtected(PROTECT_URL_RE, text, 'url', 7, cands, function (m) {
+            var u = trimProtectedUrl(m[0]);
+            return { start: m.index, end: m.index + u.length };
+        });
+        collectProtected(PROTECT_EMAIL_RE, text, 'email', 7, cands, null);
+        collectProtected(PROTECT_PHONE_INTL_RE, text, 'phone', 6, cands, function (m) {
+            var digits = m[0].replace(/\D/g, '');
+            if (digits.length < 9 || digits.length > 15) return null;
+            return { start: m.index, end: m.index + m[0].length };
+        });
+        collectProtected(PROTECT_PHONE_LOCAL_RE, text, 'phone', 6, cands, function (m) {
+            var digits = m[0].replace(/\D/g, '');
+            if (digits.length < 9 || digits.length > 15) return null;
+            return { start: m.index, end: m.index + m[0].length };
+        });
+
+        var items = exceptionItems(opts);
+        for (var i = 0; i < items.length; i++) {
+            var needle = items[i];
+            var at = text.indexOf(needle);
+            while (at !== -1) {
+                cands.push({ start: at, end: at + needle.length, type: 'exception', priority: 5 });
+                at = text.indexOf(needle, at + needle.length);
+            }
+        }
+
+        cands.sort(function (a, b) {
+            if (a.start !== b.start) return a.start - b.start;
+            if (a.priority !== b.priority) return b.priority - a.priority;
+            return (b.end - b.start) - (a.end - a.start);
+        });
+
+        var ranges = [];
+        var lastEnd = 0;
+        for (var c = 0; c < cands.length; c++) {
+            var r = cands[c];
+            if (r.start < lastEnd) continue;
+            ranges.push(r);
+            lastEnd = r.end;
+        }
+        return ranges;
+    }
+
+    /* Matnni himoyalangan bo'laklarga ajratib, qolgan qismiga transform
+       qo'llaydi va manba indekslarini saqlovchi map qaytaradi. */
+    function protectAndMap(text, transform, opts) {
+        text = String(text || '');
+        var ranges = findProtectedRanges(text, opts);
+        var out = '';
+        var map = [];
+        var last = 0;
+        var exceptions = 0;
+
+        function addSegment(seg, offset) {
+            if (!seg) return;
+            var res = transform(seg) || {};
+            var so = res.out !== undefined ? String(res.out) : '';
+            var sm = res.map;
+            for (var i = 0; i < so.length; i++) {
+                out += so.charAt(i);
+                var src = sm && typeof sm[i] === 'number' ? offset + sm[i] : offset + Math.min(i, seg.length - 1);
+                map.push(src);
+            }
+        }
+
+        for (var r = 0; r < ranges.length; r++) {
+            var range = ranges[r];
+            if (range.start > last) addSegment(text.slice(last, range.start), last);
+            for (var k = range.start; k < range.end; k++) {
+                out += text.charAt(k);
+                map.push(k);
+            }
+            exceptions++;
+            last = range.end;
+        }
+        if (last < text.length) addSegment(text.slice(last), last);
+
+        return { out: out, map: map, exceptions: exceptions, ranges: ranges };
+    }
+
+    function convertTextWithMap(text, mode, opts) {
+        return protectAndMap(text, function (seg) {
+            return convertWithMap(seg, mode, opts);
+        }, opts);
+    }
 
     function convertTextSafe(text, mode, opts) {
         opts = opts || {};
-        if (opts.keepLinks === false) return convertPlain(text, mode, opts);
-
-        var out = '';
-        var last = 0;
-        var m;
-        LINK_RE.lastIndex = 0;
-        while ((m = LINK_RE.exec(text)) !== null) {
-            out += convertPlain(text.slice(last, m.index), mode, opts) + m[0];
-            last = m.index + m[0].length;
+        if (opts.keepLinks === false || opts.smartBypass === false || opts.protect === false) {
+            return convertPlain(text, mode, opts);
         }
-        out += convertPlain(text.slice(last), mode, opts);
-        return out;
+        return convertTextWithMap(text, mode, opts).out;
     }
 
     /* --- alifbo aniqlash ---------------------------------------------------
@@ -453,6 +597,10 @@
         compose: compose,
         convertWithMap: convertWithMap,
         convertPlain: convertPlain,
+        exceptionItems: exceptionItems,
+        findProtectedRanges: findProtectedRanges,
+        protectAndMap: protectAndMap,
+        convertTextWithMap: convertTextWithMap,
         convertTextSafe: convertTextSafe,
         detectAlphabet: detectAlphabet,
         decodeEnt: decodeEnt,

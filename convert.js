@@ -15,6 +15,13 @@
     var XLSX_SHEET = /^xl\/worksheets\/[^\/]+\.xml$/i;
 
     var TARGETS = { yangi: 1, eski: 1, kirill: 1 };
+    var MAX_FILE_BYTES = 20 * 1024 * 1024;
+
+    function tooBigError() {
+        var e = new Error('TOO_BIG');
+        e.code = 'TOO_BIG';
+        return e;
+    }
 
     /* maqsad alifbo -> manba alifbo -> core rejimi.
        null = o'zgartirish yo'q (fayl faqat yangi nom bilan qadoqlanadi). */
@@ -45,6 +52,7 @@
     }
 
     async function readFile(blob) {
+        if (blob.size > MAX_FILE_BYTES) throw tooBigError();
         var buf = await blob.arrayBuffer();
         var entries;
         try {
@@ -113,8 +121,17 @@
         if (opts.from === 'kirill' || opts.from === 'eski' || opts.from === 'yangi') from = opts.from;
 
         var mode = modeFor(from, to);
+        var protectOpts = {
+            keepLinks: opts.keepLinks !== false,
+            exceptions: opts.exceptions || []
+        };
+        var exceptions = 0;
         var convert = mode
-            ? function (s) { return C.convertWithMap(s, mode); }
+            ? function (s) {
+                var res = C.convertTextWithMap(s, mode, protectOpts);
+                exceptions += res.exceptions;
+                return res;
+            }
             : null;
 
         var changedParts = 0;
@@ -150,6 +167,7 @@
             mode: mode,
             detected: detected,
             changedParts: changedParts,
+            exceptions: exceptions,
             textChars: text.length,
             textWords: text.trim() ? text.trim().split(/\s+/).length : 0
         };
@@ -173,6 +191,7 @@
     var api = {
         TARGETS: TARGETS,
         MODE_FOR: MODE_FOR,
+        MAX_FILE_BYTES: MAX_FILE_BYTES,
         detectKind: detectKind,
         modeFor: modeFor,
         detectBlob: detectBlob,

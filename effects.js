@@ -1,28 +1,17 @@
 /* ============================================================================
-   effects.js — ob-havo va faslga mos dinamik fon effektlari
+   effects.js — faslga mos yengil fon animatsiyasi
    ----------------------------------------------------------------------------
-   Tashqi kutubxona yo'q: butun animatsiya bitta canvas va requestAnimationFrame
-   bilan ishlaydi, shuning uchun qo'shimcha tarmoq so'rovi yoki og'ir paket yo'q.
+   Tashqi kutubxona va tarmoq so'rovi yo'q: butun animatsiya bitta canvas va
+   requestAnimationFrame bilan ishlaydi. Effekt qurilma oyiga qarab tanlanadi:
+   qish (dek-fev) -> qor, bahor (mar-may) -> gulbarg, kuz (sen-noy) -> barg.
+   `prefers-reduced-motion: reduce` bo'lsa animatsiya umuman ishga tushmaydi.
 
-   Mantiq:
-     1. Open-Meteo'dan joriy `weathercode` olinadi (API kalitsiz).
-     2. Yomg'ir kodlari (51-67, 80-82, 95-99)  -> yomg'ir
-        Qor kodlari (71-77, 85-86)             -> qor
-        Qolganlari yoki API xatosi             -> qurilma oyiga qarab fasl
-     3. Natija sessionStorage'da 30 daqiqaga keshlanadi.
-
-   Sinov rejimi (ob-havoni kutmasdan istalgan effektni ko'rish):
+   Sinov rejimi:
      ?fx=rain | ?fx=snow | ?fx=petal | ?fx=leaf | ?fx=none
      yoki konsolda: fxPreview('snow')
-   Bu rejim API'ga so'rov yubormaydi va keshga yozmaydi.
    ========================================================================== */
 (function () {
     'use strict';
-
-    var API_URL = 'https://api.open-meteo.com/v1/forecast?latitude=40.78&longitude=72.34&current_weather=true';
-    var CACHE_KEY = 'yerlikoglon:fx-weather:v1';
-    var CACHE_TTL = 30 * 60 * 1000;   /* 30 daqiqa */
-    var FETCH_TIMEOUT = 7000;
 
     var PETAL_COLORS = ['#f9c9d8', '#f6b7cc', '#fdeef4', '#f3a9c3'];
     var LEAF_COLORS = ['#d97706', '#b45309', '#ca8a04', '#dc2626', '#ea580c'];
@@ -41,7 +30,7 @@
     function rand(a, b) { return a + Math.random() * (b - a); }
     function pick(list) { return list[(Math.random() * list.length) | 0]; }
 
-    /* ------------------------------------------------------------ ob-havo */
+    /* ------------------------------------------------------------- fasl */
 
     function seasonMode() {
         var month = new Date().getMonth();
@@ -49,66 +38,6 @@
         if (month >= 2 && month <= 4) return 'petal';
         if (month >= 8 && month <= 10) return 'leaf';
         return 'none';
-    }
-
-    function modeFromCode(code) {
-        if (typeof code !== 'number') return null;
-        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || (code >= 95 && code <= 99)) {
-            return 'rain';
-        }
-        if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) {
-            return 'snow';
-        }
-        return null;
-    }
-
-    function readCache() {
-        try {
-            var raw = window.sessionStorage.getItem(CACHE_KEY);
-            if (!raw) return null;
-            var data = JSON.parse(raw);
-            if (!data || typeof data.t !== 'number' || typeof data.mode !== 'string') return null;
-            if (Date.now() - data.t > CACHE_TTL) return null;
-            return data.mode;
-        } catch (e) {
-            return null;
-        }
-    }
-
-    function writeCache(value) {
-        try {
-            window.sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), mode: value }));
-        } catch (e) { /* sessionStorage yopiq bo'lsa jim o'tkazamiz */ }
-    }
-
-    function pickMode(done) {
-        var cached = readCache();
-        if (cached) { done(cached); return; }
-
-        var finished = false;
-        var timer = setTimeout(function () { finish(seasonMode()); }, FETCH_TIMEOUT);
-
-        function finish(value) {
-            if (finished) return;
-            finished = true;
-            clearTimeout(timer);
-            writeCache(value);
-            done(value);
-        }
-
-        if (!window.fetch) { finish(seasonMode()); return; }
-
-        window.fetch(API_URL, { credentials: 'omit', mode: 'cors' })
-            .then(function (response) {
-                if (!response.ok) throw new Error('HTTP ' + response.status);
-                return response.json();
-            })
-            .then(function (data) {
-                var current = data && (data.current_weather || data.current);
-                var code = current ? (typeof current.weathercode === 'number' ? current.weathercode : current.weather_code) : null;
-                finish(modeFromCode(code) || seasonMode());
-            })
-            .catch(function () { finish(seasonMode()); });
     }
 
     /* ------------------------------------------------------------- canvas */
@@ -328,6 +257,15 @@
     function bind() {
         window.addEventListener('resize', onResize, false);
         document.addEventListener('visibilitychange', onVisibility, false);
+        if (window.matchMedia) {
+            var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+            var onMotion = function () {
+                if (mq.matches) applyMode('none');
+                else if (!manual) applyMode(seasonMode());
+            };
+            if (mq.addEventListener) mq.addEventListener('change', onMotion);
+            else if (mq.addListener) mq.addListener(onMotion);
+        }
     }
 
     function boot() {
@@ -336,7 +274,7 @@
         var preview = previewMode();
         if (preview) { applyMode(preview); return; }
 
-        pickMode(function (value) { if (!manual) applyMode(value); });
+        if (!manual) applyMode(seasonMode());
     }
 
     /* Konsoldan sinash: fxPreview('rain' | 'snow' | 'petal' | 'leaf' | 'none') */
