@@ -25,7 +25,7 @@
 <link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230f766e'/><text x='50' y='71' font-size='56' text-anchor='middle' fill='white' font-family='Arial'>Ş</text></svg>">
 <link rel="preload" href="fonts/plus-jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=9">
+<link rel="stylesheet" href="site.css?v=10">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -246,19 +246,19 @@
     </div>
     <div class="letters" id="letters" role="group" aria-label="Ö Ş Ç Ğ">
       <div class="key-wrap">
-        <button type="button" class="letter-key" data-insert="ö" aria-expanded="false" aria-controls="letterPop1" aria-label="Ö — o' → ö, Misol: o'zbek → özbek"><kbd>Ö</kbd></button>
+        <button type="button" class="letter-key" aria-expanded="false" aria-controls="letterPop1" aria-label="Ö — o' → ö, Misol: o'zbek → özbek"><kbd>Ö</kbd></button>
         <span class="letter-pop" id="letterPop1" role="tooltip">o' → ö | Misol: o'zbek → özbek</span>
       </div>
       <div class="key-wrap">
-        <button type="button" class="letter-key" data-insert="ş" aria-expanded="false" aria-controls="letterPop2" aria-label="Ş — sh → ş, Misol: shahar → şahar"><kbd>Ş</kbd></button>
+        <button type="button" class="letter-key" aria-expanded="false" aria-controls="letterPop2" aria-label="Ş — sh → ş, Misol: shahar → şahar"><kbd>Ş</kbd></button>
         <span class="letter-pop" id="letterPop2" role="tooltip">sh → ş | Misol: shahar → şahar</span>
       </div>
       <div class="key-wrap">
-        <button type="button" class="letter-key" data-insert="ç" aria-expanded="false" aria-controls="letterPop3" aria-label="Ç — ch → ç, Misol: choy → çoy"><kbd>Ç</kbd></button>
+        <button type="button" class="letter-key" aria-expanded="false" aria-controls="letterPop3" aria-label="Ç — ch → ç, Misol: choy → çoy"><kbd>Ç</kbd></button>
         <span class="letter-pop" id="letterPop3" role="tooltip">ch → ç | Misol: choy → çoy</span>
       </div>
       <div class="key-wrap">
-        <button type="button" class="letter-key" data-insert="ğ" aria-expanded="false" aria-controls="letterPop4" aria-label="Ğ — g' → ğ, Misol: g'alaba → ğalaba"><kbd>Ğ</kbd></button>
+        <button type="button" class="letter-key" aria-expanded="false" aria-controls="letterPop4" aria-label="Ğ — g' → ğ, Misol: g'alaba → ğalaba"><kbd>Ğ</kbd></button>
         <span class="letter-pop" id="letterPop4" role="tooltip">g' → ğ | Misol: g'alaba → ğalaba</span>
       </div>
     </div>
@@ -456,6 +456,7 @@
   <!-- ================= QOIDALAR ================= -->
   <section class="view" id="view-qoida" role="tabpanel" aria-labelledby="tab-qoida">
     <div class="card rules-card">
+      <p class="alpha-note" data-i18n="alpha.note">Yangi o'zbek alifbosi (Ö, Ğ, Ş, Ç) 2027-yil 22-apreldan kuchga kiradi.</p>
       <div class="table-wrap">
         <table class="rules">
           <thead>
@@ -570,8 +571,9 @@
 <script src="alifbo-core.js"></script>
 <script src="zip-lite.js"></script>
 <script src="convert.js?v=3"></script>
-<script src="i18n.js?v=16"></script>
-<script src="app.js?v=15"></script>
+<script src="i18n.js?v=17"></script>
+<script src="dropdown.js?v=1"></script>
+<script src="app.js?v=16"></script>
 <script src="effects.js?v=3"></script>
 <script src="visits.js"></script>
 <!-- Yandex.Metrika counter -->

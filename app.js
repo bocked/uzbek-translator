@@ -1197,18 +1197,14 @@
         Array.prototype.forEach.call(document.querySelectorAll('.letter-key'), function (key) {
             key.addEventListener('click', function () {
                 var wrap = key.closest('.key-wrap');
+                var alreadyOpen = (wrap === letterWrap);
                 closeLetterPop();
+                /* tugmalar matnga hech narsa qo'shmaydi: faqat info-tooltip */
+                if (alreadyOpen) return;
                 letterWrap = wrap;
                 wrap.classList.add('open');
                 key.classList.add('open');
                 key.setAttribute('aria-expanded', 'true');
-                var ch = key.getAttribute('data-insert');
-                var ta = $('src');
-                if (!ch) return;
-                ta.setRangeText(ch, ta.selectionStart, ta.selectionEnd, 'end');
-                ta.focus();
-                refresh();
-                recordTextHistory();
             });
         });
         document.addEventListener('click', function (e) {

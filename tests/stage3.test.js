@@ -335,10 +335,23 @@ test('pdf.html: canonical, OG va versiyalar', function () {
     assert.ok(html.includes('<meta property="og:title" content="PDF vositalari — hammasi brauzerda">'));
     assert.ok(html.includes('<meta property="og:description"'));
     assert.ok(html.includes('<meta property="og:url" content="https://yerlikoglon.uz/pdf">'));
-    assert.ok(html.includes('i18n.js?v=16'));
-    assert.ok(html.includes('site.css?v=9'));
-    assert.ok(read('index.html').includes('i18n.js?v=16'));
-    assert.ok(read('index.html').includes('site.css?v=9'));
+    assert.ok(html.includes('i18n.js?v=17'));
+    assert.ok(html.includes('site.css?v=10'));
+    assert.ok(read('index.html').includes('i18n.js?v=17'));
+    assert.ok(read('index.html').includes('site.css?v=10'));
+});
+
+test('custom dropdown, qoidalar sanasi va info-tooltip tugmalari', function () {
+    const dd = read('dropdown.js');
+    assert.ok(dd.includes('aria-expanded') && dd.includes('Escape') && dd.includes('ArrowUp'));
+    assert.ok(dd.includes("setAttribute('role', 'listbox')") && dd.includes('i18n:change'));
+    for (const f of ['index.html', 'pdf.html', 'yangi-alifbo.html', 'kirill-lotin.html', 'docx-ogirish.html']) {
+        assert.ok(read(f).includes('<script src="dropdown.js?v=1"></script>'), f);
+    }
+    const index = read('index.html');
+    assert.ok(!index.includes('data-insert='), 'letter tugmalari matnga belgi qo\'shmaydi');
+    assert.ok(/id="view-qoida"[\s\S]{0,260}data-i18n="alpha\.note"/.test(index), 'qoidalar bo\'limida 2027 eslatmasi');
+    assert.ok(read('app.js').includes('faqat info-tooltip'));
 });
 
 test('robots.txt va sitemap.xml yangi sahifalarni qamraydi', function () {

@@ -277,6 +277,33 @@ body{
 }
 .dir-select:hover{border-color:var(--brand-line);color:var(--ink)}
 .dir-select:focus-visible{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,118,110,.16)}
+/* custom dropdown: standart <select> yashiriladi, tugma va menyu dizaynga mos */
+.dir-field.dd-field::after{display:none}
+.dd-btn{
+  appearance:none;-webkit-appearance:none;font:inherit;font-size:13.5px;font-weight:550;
+  color:var(--ink-2);background:var(--seg-bg);border:1px solid transparent;border-radius:10px;
+  padding:8px 30px 8px 12px;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:space-between;gap:8px;
+  transition:border-color .15s,background-color .15s,color .15s,box-shadow .15s;
+}
+.dd-btn::after{
+  content:"";flex:0 0 auto;width:6px;height:6px;
+  border-right:1.7px solid var(--muted);border-bottom:1.7px solid var(--muted);
+  transform:translateY(-2px) rotate(45deg);transition:transform .15s;
+}
+.dd-btn:hover{border-color:var(--brand-line);color:var(--ink)}
+.dd-btn[aria-expanded=true]{
+  border-color:var(--brand-line);color:var(--brand-ink);background:var(--brand-soft);
+  box-shadow:0 0 0 3px rgba(15,118,110,.14);
+}
+.dd-btn[aria-expanded=true]::after{transform:translateY(1px) rotate(-135deg);border-color:var(--brand)}
+.dd-btn:focus-visible{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,118,110,.16)}
+.dd-menu{
+  top:calc(100% + 6px);left:0;right:auto;z-index:1200;
+  min-width:100%;max-width:min(260px,calc(100vw - 24px));
+}
+.dd-opt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-opt[aria-selected=true]{background:var(--brand-soft);color:var(--brand-ink);font-weight:600}
 .dir-swap{
   width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;
   font:inherit;font-size:17px;line-height:1;color:var(--brand);
@@ -780,6 +807,8 @@ footer .feedback-link:focus-visible{outline:2px solid var(--brand);outline-offse
   content:"";width:6px;height:6px;border-radius:50%;
   background:var(--brand);flex:0 0 auto;margin-top:7px;
 }
+.rules-card .alpha-note{margin:0 0 14px}
+.landing-tool .lt-dir .dd-btn{width:100%}
 .seo-block{max-width:840px;margin-top:38px}
 .seo-block h2{
   font-family:var(--font-head);font-size:clamp(20px,2.4vw,26px);font-weight:700;

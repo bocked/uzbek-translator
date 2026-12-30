@@ -48,7 +48,7 @@
         ],
         'meta.desc': [
             "Matn, Word (.docx) va Excel (.xlsx) fayllarini yangi o'zbek alifbosiga (Ö ö, Ş ş, Ç ç, Ğ ğ) o'giradi. To'liq brauzerda, fayllar hech qayerga yuborilmaydi.",
-            "Matn, Word (.docx) va Excel (.xlsx) fayllarini yangi özbek alifbosiga (Ö ö, Ş ş, Ç ç, Ğ ğ) ögiradi. To'liq brauzerda, fayllar heç qayerga yuborilmaydi.",
+            "Matn, Word (.docx) va Excel (.xlsx) fayllarini yangi özbek alifbosiga (Ö ö, Ş ş, Ç ç, Ğ ğ) ögiradi. Töliq brauzerda, fayllar heç qayerga yuborilmaydi.",
             "Матн, Word (.docx) ва Excel (.xlsx) файлларини янги ўзбек алифбосига (Ö ö, Ş ş, Ç ç, Ğ ğ) ўгиради. Тўлиқ браузерда, файллар ҳеч қаерга юборилмайди.",
             "Переводит текст и файлы Word (.docx) / Excel (.xlsx) в новый узбекский алфавит (Ö ö, Ş ş, Ç ç, Ğ ğ). Всё работает в браузере, файлы никуда не отправляются.",
             "Converts text and Word (.docx) / Excel (.xlsx) files to the new Uzbek alphabet (Ö ö, Ş ş, Ç ç, Ğ ğ). Runs entirely in your browser — files are never uploaded.",
@@ -338,7 +338,7 @@
         ],
         'dir.from': [
             "Manba yozuvi",
-            "Manba yözüvi",
+            "Manba yozuvi",
             "Манба ёзуви",
             "Исходный алфавит",
             "Source script",
@@ -354,7 +354,7 @@
         ],
         'dir.to': [
             "Natija yozuvi",
-            "Netiçe yözüvi",
+            "Natija yozuvi",
             "Натижа ёзуви",
             "Целевой алфавит",
             "Target script",
@@ -469,7 +469,7 @@
         ],
         'ph.src': [
             "Matnni shu yerga yozing yoki qo'ying…",
-            "Matnni şu yerga yozing yoki qo'ying…",
+            "Matnni şu yerga yozing yoki qöying…",
             "Матнни шу ерга ёзинг ёки қўйинг…",
             "Введите или вставьте текст здесь…",
             "Type or paste text here…",
@@ -485,7 +485,7 @@
         ],
         'ph.out': [
             "Natija shu yerda paydo bo'ladi",
-            "Natija şu yerda paydo bo'ladi",
+            "Natija şu yerda paydo böladi",
             "Натижа шу ерда пайдо бўлади",
             "Результат появится здесь",
             "The result will appear here",
@@ -549,7 +549,7 @@
         ],
         'btn.clear': [
             "Tozalash",
-            "Tozalash",
+            "Tozalaş",
             "Тозалаш",
             "Очистить",
             "Clear",
@@ -614,7 +614,7 @@
         ],
         'drop.limit': [
             "20 MB gacha",
-            "20 MB qadar",
+            "20 MB gaça",
             "20 МБ гача",
             "до 20 МБ",
             "up to 20 MB",
@@ -646,7 +646,7 @@
         ],
         'zip.aria': [
             "ZIP uchun alifbo tanlash",
-            "ZIP uchun alifbo tanlaş",
+            "ZIP uçun alifbo tanlaş",
             "ZIP учун алифбо танлаш",
             "Выбрать алфавит для ZIP",
             "Choose alphabet for ZIP",
@@ -662,7 +662,7 @@
         ],
         'zip.menuAria': [
             "ZIP uchun alifbo",
-            "ZIP uchun alifbo",
+            "ZIP uçun alifbo",
             "ZIP учун алифбо",
             "Алфавит для ZIP",
             "ZIP alphabet",
@@ -710,7 +710,7 @@
         ],
         'clear.files': [
             "Ro'yxatni tozalash",
-            "Ro'yxatni tozalaş",
+            "Röyxatni tozalaş",
             "Рўйхатни тозалаш",
             "Очистить список",
             "Clear list",
@@ -726,7 +726,7 @@
         ],
         'file.note': [
             "Fayl ichidagi shrift, rang, jadval va kataklar o'zgartirilmaydi — faqat harflar almashtiriladi. Har bir fayl yonidagi <b>▾</b> tugmasi bilan, shuningdek ZIP yuklab olish tugmasi yonidagi <b>▾</b> bilan natija alifbosini tanlashingiz mumkin. Eski <b>.doc</b> va <b>.xls</b> formatlari qo'llab-quvvatlanmaydi; ularni avval Word yoki Excel'da <b>.docx</b> / <b>.xlsx</b> qilib saqlang.",
-            "Fayl içidagi şrift, rang, jadval va kataklar özgartirilmaydi — faqat harflar almaştiriladi. Har bir fayl yonidagi <b>▾</b> tugmasi bilan, şuningdek ZIP yuklab oliş tugmasi yonidagi <b>▾</b> bilan natija alifbosini tanlaşingiz mumkin. Eski <b>.doc</b> va <b>.xls</b> formatlari qo'llab-quvvatlanmaydi; ularni avval Word yoki Excel'da <b>.docx</b> / <b>.xlsx</b> qilib saqlang.",
+            "Fayl içidagi şrift, rang, jadval va kataklar özgartirilmaydi — faqat harflar almaştiriladi. Har bir fayl yonidagi <b>▾</b> tugmasi bilan, şuningdek ZIP yuklab oliş tugmasi yonidagi <b>▾</b> bilan natija alifbosini tanlaşingiz mumkin. Eski <b>.doc</b> va <b>.xls</b> formatlari qöllab-quvvatlanmaydi; ularni avval Word yoki Excel'da <b>.docx</b> / <b>.xlsx</b> qilib saqlang.",
             "Файл ичидаги шрифт, ранг, жадвал ва катаклар ўзгартирилмайди — фақат ҳарфлар алмаштирилади. Ҳар бир файл ёнидаги <b>▾</b> тугмаси билан, шунингдек ZIP юклаб олиш тугмаси ёнидаги <b>▾</b> билан натижа алифбосини танлашингиз мумкин. Эски <b>.doc</b> ва <b>.xls</b> форматлари қўллаб-қувватланмайди; уларни аввал Word ёки Excel'да <b>.docx</b> / <b>.xlsx</b> қилиб сақланг.",
             "Шрифт, цвет, таблицы и ячейки внутри файла не меняются — заменяются только буквы. Выбрать алфавит результата можно кнопкой <b>▾</b> рядом с каждым файлом, а также кнопкой <b>▾</b> рядом с ZIP. Старые форматы <b>.doc</b> и <b>.xls</b> не поддерживаются — сначала сохраните их как <b>.docx</b> / <b>.xlsx</b> в Word или Excel.",
             "Fonts, colours, tables and cells inside the file stay untouched — only letters are replaced. Choose the output alphabet with the <b>▾</b> button next to each file, or the <b>▾</b> next to the ZIP button. Old <b>.doc</b> and <b>.xls</b> formats are not supported — save them as <b>.docx</b> / <b>.xlsx</b> in Word or Excel first.",
@@ -792,7 +792,7 @@
         'rules.h3': ["Misol", "Misol", "Мисол", "Пример", "Example", "Mısal", "Örnek", "Мысал", "Мисал", "Мисол", "Mysal", "示例", "例", "예시"],
         'rules.note': [
             "Tutuq belgisi (ʼ) va boshqa tinish belgilari o'zgartirilmaydi. <b>ng</b> harf birikmasi ham o'zgartirilmaydi: <i>tong → tong</i>.",
-            "Tutuq belgisi (ʼ) va başqa tinış belgilari özgartirilmaydi. <b>ng</b> harf birikmasi ham özgartirilmaydi: <i>tong → tong</i>.",
+            "Tutuq belgisi (ʼ) va boşqa tiniş belgilari özgartirilmaydi. <b>ng</b> harf birikmasi ham özgartirilmaydi: <i>tong → tong</i>.",
             "Тутуқ белгиси (ʼ) ва бошқа тиниш белгилари ўзгартирилмайди. <b>ng</b> ҳарф бирикмаси ҳам ўзгартирилмайди: <i>tong → tong</i>.",
             "Апостроф (ʼ) и другие знаки препинания не меняются. Сочетание <b>ng</b> тоже не меняется: <i>tong → tong</i>.",
             "The apostrophe (ʼ) and other punctuation are unchanged. The <b>ng</b> letter pair is also unchanged: <i>tong → tong</i>.",
@@ -824,7 +824,7 @@
         ],
         'rules.d1note': [
             "«е, ё, ю, я» harflari soʻz boshida yoki unlidan keyin <b>ye, yo, yu, ya</b> shaklida, undoshdan keyin esa <b>e, o, u, a</b> shaklida yoziladi: <i>елка → yelka</i>, <i>келди → keldi</i>. Keyin natijaga yuqoridagi yangi alifbo qoidalari qoʻllanadi.",
-            "«е, ё, ю, я» harflari söź başida yoki unlidan keyin <b>ye, yo, yu, ya</b> şaklida, undoşdan keyin esa <b>e, o, u, a</b> şaklida yoziladi: <i>елка → yelka</i>, <i>келди → keldi</i>. Keyin natijaga yuqoridagi yangi alifbo qoidalari qo'llanadi.",
+            "«е, ё, ю, я» harflari soʻz boshida yoki unlidan keyin <b>ye, yo, yu, ya</b> shaklida, undoshdan keyin esa <b>e, o, u, a</b> shaklida yoziladi: <i>елка → yelka</i>, <i>келди → keldi</i>. Keyin natijaga yuqoridagi yangi alifbo qoidalari qoʻllanadi.",
             "«е, ё, ю, я» ҳарфлари сўз бошида ёки унлидан кейин <b>ye, yo, yu, ya</b> шаклида, ундошдан кейин эса <b>e, o, u, a</b> шаклида ёзилади: <i>елка → yelka</i>, <i>келди → keldi</i>. Кейин натижага юқоридаги янги алифбо қоидалари қўлланади.",
             "Буквы «е, ё, ю, я» в начале слова или после гласной пишутся как <b>ye, yo, yu, ya</b>, а после согласной — как <b>e, o, u, a</b>: <i>елка → yelka</i>, <i>келди → keldi</i>. Затем к результату применяются правила нового алфавита выше.",
             "The letters «е, ё, ю, я» are written as <b>ye, yo, yu, ya</b> at the start of a word or after a vowel, and as <b>e, o, u, a</b> after a consonant: <i>елка → yelka</i>, <i>келди → keldi</i>. The new alphabet rules above are then applied to the result.",
@@ -840,7 +840,7 @@
         ],
         'rules.d2': [
             "Nima uchun ba'zi so'zlar noto'g'ri chiqishi mumkin",
-            "Nima üçün ba'zi sözlar noto'g'ri çiqışi mumkin",
+            "Nima uçun ba'zi sözlar notöğri çiqişi mumkin",
             "Нима учун баъзи сўзлар нотўғри чиқиши мумкин",
             "Почему некоторые слова могут переводиться неточно",
             "Why some words may come out wrong",
@@ -856,7 +856,7 @@
         ],
         'rules.d2note': [
             "O'girish qoidalar asosida ishlaydi, lug'at asosida emas. Inglizcha yoki boshqa tildagi so'zlarda ham <b>sh</b>, <b>ch</b> uchrab qolsa, ular ham almashtiriladi (masalan <i>ship → şip</i>). Shuning uchun aralash tilli hujjatlar bilan natijani ko'zdan kechirib chiqish tavsiya etiladi.",
-            "Ögiriş qoidalar asosida işlaydi, lug'at asosida emas. Inglizça yoki başqa tildagi sözlar ham <b>sh</b>, <b>ch</b> bilan kelsa, ular ham almaştiriladi (masalan <i>ship → şip</i>). Şuning üçün aralaş tilli hujjatlar bilan natijani közdan keçirib çiqış tavsiya etiladi.",
+            "Ögiriş qoidalar asosida işlaydi, luğat asosida emas. Inglizça yoki boşqa tildagi sözlarda ham <b>sh</b>, <b>ch</b> uçrab qolsa, ular ham almaştiriladi (masalan <i>ship → şip</i>). Şuning uçun aralaş tilli hujjatlar bilan natijani közdan keçirib çiqiş tavsiya etiladi.",
             "Ўгириш қоидалар асосида ишлайди, луғат асосида эмас. Инглизча ёки бошқа тилдаги сўзларда ҳам <b>sh</b>, <b>ch</b> учраб қолса, улар ҳам алмаштирилади (масалан <i>ship → şip</i>). Шунинг учун аралаш тилли ҳужжатлар билан натижани кўздан кечириб чиқиш тавсия этилади.",
             "Преобразование работает по правилам, а не по словарю. Если в английских или других словах встречаются <b>sh</b> и <b>ch</b>, они тоже заменяются (например <i>ship → şip</i>). Поэтому результат для смешанных документов стоит проверять вручную.",
             "Conversion follows rules, not a dictionary. If <b>sh</b> or <b>ch</b> appear in English or other words, they are replaced too (for example <i>ship → şip</i>). That's why it's a good idea to review the result for mixed-language documents.",
@@ -877,7 +877,7 @@
             "<b>Янги ўзбек алифбоси</b> · матн, Word ва Excel ҳужжатларини бир зумда ўтказинг · ҳаммаси браузерда ишлайди, файллар ҳеч қаерга юборилмайди",
             "<b>Новый узбекский алфавит</b> · мгновенно переводите текст, документы Word и Excel · всё работает в браузере, файлы никуда не отправляются",
             "<b>New Uzbek alphabet</b> · instantly convert text, Word and Excel documents · runs entirely in your browser, files are never uploaded",
-            "<b>Jańa ózbek álipbesi</b> · tekst, Word hám Excel hújjetlerin bir zamatta ótkiziń · hámmesi brauzerde isledi, fayllar hesh jerge jiberilmeydi",
+            "<b>Jańa ózbek álipbesi</b> · tekst, Word hám Excel hújjetlerin bir zamatta ótkiziń · hámmesi brauzerde isleydi, fayllar hesh jerge jiberilmeydi",
             "<b>Yeni Özbek alfabesi</b> · metin, Word ve Excel belgelerinizi anında dönüştürün · her şey tarayıcıda çalışır, dosyalar hiçbir yere gönderilmez",
             "<b>Жаңа өзбек әліпбиі</b> · мәтін, Word және Excel құжаттарын бір сәтте өткізіңіз · барлығы браузерде жұмыс істейді, файлдар ешқайда жіберілмейді",
             "<b>Жаңы өзбек алфавити</b> · текстти, Word жана Excel документтерин заматта которуңуз · баары браузерде иштейт, файлдар эч жакка жиберилбейт",
@@ -1271,7 +1271,7 @@
         ],
         'alpha.note': [
             "Yangi o'zbek alifbosi (Ö, Ğ, Ş, Ç) 2027-yil 22-apreldan kuchga kiradi.",
-            "Yangi özbek alifbosi (Ö, Ğ, Ş, Ç) 2027-yil 22-apreldan kuchga kiradi.",
+            "Yangi özbek alifbosi (Ö, Ğ, Ş, Ç) 2027-yil 22-apreldan kuçga kiradi.",
             "Янги ўзбек алифбоси (Ö, Ğ, Ş, Ç) 2027-йил 22-апрелдан кучга киради.",
             "Новый узбекский алфавит (Ö, Ğ, Ş, Ç) вступает в силу 22 апреля 2027 года.",
             "The new Uzbek alphabet (Ö, Ğ, Ş, Ç) takes effect on 22 April 2027.",
@@ -1385,7 +1385,7 @@
         ],
         'status.same': [
             "o'zgarish yo'q",
-            "özgariş yo'q",
+            "özgariş yöq",
             "ўзгариш йўқ",
             "изменений нет",
             "no changes",
@@ -1673,7 +1673,7 @@
         ],
         'toast.fail': [
             "O'girib bo'lmadi: {msg}",
-            "Ögirib bo'lmadi: {msg}",
+            "Ögirib bölmadi: {msg}",
             "Ўгириб бўлмади: {msg}",
             "Не удалось преобразовать: {msg}",
             "Could not convert: {msg}",
@@ -1705,7 +1705,7 @@
         ],
         'toast.zipFail': [
             "Arxivlab bo'lmadi: {msg}",
-            "Arxivlab bo'lmadi: {msg}",
+            "Arxivlab bölmadi: {msg}",
             "Архивлаб бўлмади: {msg}",
             "Не удалось создать архив: {msg}",
             "Could not create archive: {msg}",
@@ -1721,7 +1721,7 @@
         ],
         'toast.copyEmpty': [
             "Nusxa olish uchun matn yo'q",
-            "Nusxa oliş üçün matn yo'q",
+            "Nusxa oliş uçun matn yöq",
             "Нусха олиш учун матн йўқ",
             "Нет текста для копирования",
             "No text to copy",
@@ -1753,7 +1753,7 @@
         ],
         'toast.copyFail': [
             "Nusxa olib bo'lmadi",
-            "Nusxa olib bo'lmadi",
+            "Nusxa olib bölmadi",
             "Нусха олиб бўлмади",
             "Не удалось скопировать",
             "Could not copy",
@@ -1833,7 +1833,7 @@
         ],
         'file.tooBig': [
             "{n} ta fayl {max} MB dan katta — qabul qilinmadi",
-            "{n} ta fayl {max} MB dan katta — qabul qılinmadı",
+            "{n} ta fayl {max} MB dan katta — qabul qilinmadi",
             "{n} та файл {max} МБ дан катта — қабул қилинмади",
             "Файлов больше {max} МБ: {n} — не принято",
             "{n} file(s) exceed {max} MB — not accepted",
@@ -1896,7 +1896,7 @@
             "ライトモード",
             "라이트 모드"
         ],
-        'btn.history': ["Tarix", "Tarih", "Тарих", "История", "History", "Tariyx", "Geçmiş", "Тарих", "Тарых", "Таърих", "Taryh", "历史记录", "履歴", "기록"],
+        'btn.history': ["Tarix", "Tarix", "Тарих", "История", "History", "Tariyx", "Geçmiş", "Тарих", "Тарых", "Таърих", "Taryh", "历史记录", "履歴", "기록"],
         'tools.aria': [
             "Matnni tozalash",
             "Matnni tozalaş",
@@ -1931,7 +1931,7 @@
         ],
         'opt.spaces': [
             "Bo'shliqlarni tozalash",
-            "Boşliqlarni tozalaş",
+            "Böşliqlarni tozalaş",
             "Бўшлиқларни тозалаш",
             "Убрать лишние пробелы",
             "Clean up whitespace",
@@ -1947,7 +1947,7 @@
         ],
         'opt.exceptions': [
             "Istisno so'zlar (vergul bilan)",
-            "İstisno sözler (vergül menen)",
+            "Istisno sözlar (vergul bilan)",
             "Истисно сўзлар (вергул билан)",
             "Слова-исключения (через запятую)",
             "Exceptions (comma-separated)",
@@ -1963,7 +1963,7 @@
         ],
         'opt.exceptionsPh': [
             "masalan: shahar, choy",
-            "meselen: şahar, çoy",
+            "masalan: şahar, çoy",
             "масалан: шаҳар, чой",
             "например: shahar, choy",
             "e.g. shahar, choy",
@@ -1979,7 +1979,7 @@
         ],
         'btn.paste': [
             "Joylashtirish",
-            "Joylaştirish",
+            "Joylaştiriş",
             "Жойлаштириш",
             "Вставить",
             "Paste",
@@ -2012,7 +2012,7 @@
         ],
         'font.aria': [
             "Shrift o'lchami",
-            "Şrift ölçemi",
+            "Şrift ölçami",
             "Шрифт ўлчами",
             "Размер шрифта",
             "Font size",
@@ -2029,7 +2029,7 @@
         'font.down': [
             "Shriftni kichraytirish (A−)",
             "Şriftni kiçraytiriş (A−)",
-            "Шрифтни кичирайтриш (A−)",
+            "Шрифтни кичрайтириш (A−)",
             "Уменьшить шрифт (A−)",
             "Decrease font size (A−)",
             "Shriftti kishireytiw (A−)",
@@ -2076,7 +2076,7 @@
         ],
         'tip.paste': [
             "Joylashtirish (Ctrl+Shift+V)",
-            "Joylaştirish (Ctrl+Shift+V)",
+            "Joylaştiriş (Ctrl+Shift+V)",
             "Жойлаштириш (Ctrl+Shift+V)",
             "Вставить (Ctrl+Shift+V)",
             "Paste (Ctrl+Shift+V)",
@@ -2124,7 +2124,7 @@
         ],
         'tip.swap': [
             "Natijani manba maydoniga ko'chirish",
-            "Natijani manba maydoniga köçirish",
+            "Natijani manba maydoniga köçiriş",
             "Натижани манба майдонига кўчириш",
             "Перенести результат в поле источника",
             "Move the result into the source field",
@@ -2156,7 +2156,7 @@
         ],
         'tip.diff': [
             "O'zgargan harflarni ajratib ko'rsatish",
-            "Özgargan harflarni ayırıp körsatiş",
+            "Özgargan harflarni ajratib körsatiş",
             "Ўзгарган ҳарфларни ажратиб кўрсатиш",
             "Подсветить изменённые буквы",
             "Highlight changed letters",
@@ -2172,7 +2172,7 @@
         ],
         'tip.download': [
             "Alifboni tanlab yuklab olish",
-            "Alifboni tanlap yuklab oliş",
+            "Alifboni tanlab yuklab oliş",
             "Алифбони танлаб юклаб олиш",
             "Выбрать алфавит и скачать",
             "Choose alphabet and download",
@@ -2188,7 +2188,7 @@
         ],
         'tip.zip': [
             "ZIP uchun alifboni tanlash",
-            "ZIP üçün alifboni tanlaş",
+            "ZIP uçun alifboni tanlaş",
             "ZIP учун алифбони танлаш",
             "Выбрать алфавит для ZIP",
             "Choose alphabet for ZIP",
@@ -2204,7 +2204,7 @@
         ],
         'hist.title': [
             "Konvertatsiya tarixi",
-            "Konvertatsiya tarihi",
+            "Konvertatsiya tarixi",
             "Конвертация тарихи",
             "История конвертаций",
             "Conversion history",
@@ -2221,7 +2221,7 @@
         'hist.close': ["Yopish", "Yopiş", "Ёпиш", "Закрыть", "Close", "Jabıw", "Kapat", "Жабу", "Жабуу", "Пӯшидан", "Ýap", "关闭", "閉じる", "닫기"],
         'hist.clear': [
             "Tarixni tozalash",
-            "Tarihni tozalaş",
+            "Tarixni tozalaş",
             "Тарихни тозалаш",
             "Очистить историю",
             "Clear history",
@@ -2269,7 +2269,7 @@
         ],
         'hist.offEmpty': [
             "Tarix saqlanmaydi — hech narsa yozilmaydi",
-            "Tarix saqlanmaydi — heç narsa yozılmaydi",
+            "Tarix saqlanmaydi — heç narsa yozilmaydi",
             "Тарих сақланмайди — ҳеч нарса ёзилмайди",
             "История не сохраняется — ничего не записывается",
             "History is off — nothing is saved",
@@ -2285,7 +2285,7 @@
         ],
         'hist.empty': [
             "Hali konvertatsiya yo'q",
-            "Hali konvertatsiya yo'q",
+            "Hali konvertatsiya yöq",
             "Ҳали конвертация йўқ",
             "Пока нет конвертаций",
             "No conversions yet",
@@ -2335,7 +2335,7 @@
         'hist.kind.file': ["Fayl", "Fayl", "Файл", "Файл", "File", "Fayl", "Dosya", "Файл", "Файл", "Файл", "Faýl", "文件", "ファイル", "파일"],
         'hist.kind.zip': [
             "ZIP arxiv",
-            "ZIP arhiv",
+            "ZIP arxiv",
             "ZIP архив",
             "ZIP-архив",
             "ZIP archive",
@@ -2383,7 +2383,7 @@
         ],
         'toast.histCleared': [
             "Tarix tozalandi",
-            "Tarih tozalandi",
+            "Tarix tozalandi",
             "Тарих тозаланди",
             "История очищена",
             "History cleared",
@@ -2416,11 +2416,11 @@
         /* --- PDF vositalari ---------------------------------------------- */
         'meta.pdf.title': [
             "PDF vositalari — hammasi brauzerda",
-            "PDF vasitalari — hammasi brauzerda",
+            "PDF vositalari — hammasi brauzerda",
             "PDF воситалари — ҳаммаси браузерда",
             "PDF-инструменты — всё в браузере",
             "PDF Tools — All in Your Browser",
-            "PDF quralı — hámmesi brauzerde",
+            "PDF quralları — hámmesi brauzerde",
             "PDF araçları — tamamen tarayıcıda",
             "PDF құралдары — барлығы браузерде",
             "PDF куралдары — баары браузерде",
@@ -2432,7 +2432,7 @@
         ],
         'meta.pdf.desc': [
             "PDF birlashtirish, bo‘lish, siqish, rasmga va Word’ga o‘girish, sahifa raqami, suv belgisi va tahrirlash — 100% brauzerda, fayllar serverga yuborilmaydi.",
-            "PDF birleştirme, böliş, sıkıştırma, rasmga ve Word’ga ögiriş, sahife raqamı, suv belgisi ve tahrir — 100% brauzerda, failliyler serverga yuborilmaydi.",
+            "PDF birlaştiriş, böliş, siqiş, rasmga va Word’ga ögiriş, sahifa raqami, suv belgisi va tahrirlaş — 100% brauzerda, fayllar serverga yuborilmaydi.",
             "PDF бирлаштириш, бўлиш, сиқиш, расмга ва Word’га ўгириш, саҳифа рақами, сув белгиси ва таҳрирлаш — 100% браузерда, файллар серверга юборилмайди.",
             "Объединение, разделение, сжатие, экспорт в изображения и Word, нумерация, водяной знак и редактирование PDF — 100% в браузере, файлы не загружаются на сервер.",
             "Merge, split, compress, convert to images or Word, add page numbers, watermarks and annotations to PDF — 100% in your browser, files are never uploaded.",
@@ -2448,7 +2448,7 @@
         ],
         'nav.pdf': [
             "PDF vositalari",
-            "PDF vasitalari",
+            "PDF vositalari",
             "PDF воситалари",
             "PDF-инструменты",
             "PDF tools",
@@ -2464,7 +2464,7 @@
         ],
         'nav.home': [
             "Alifbo o‘girgich",
-            "Alifbo ögirgüç",
+            "Alifbo ögirgiç",
             "Алифбо ўгирувчи",
             "Конвертер алфавита",
             "Alphabet converter",
@@ -2480,7 +2480,7 @@
         ],
         'pdf.eyebrow': [
             "PDF · Vositalar",
-            "PDF · Vasitalar",
+            "PDF · Vositalar",
             "PDF · Воситалари",
             "PDF · Инструменты",
             "PDF · Tools",
@@ -2496,7 +2496,7 @@
         ],
         'pdf.title': [
             "PDF vositalari",
-            "PDF vasitalari",
+            "PDF vositalari",
             "PDF воситалари",
             "PDF-инструменты",
             "PDF tools",
@@ -2512,7 +2512,7 @@
         ],
         'pdf.desc': [
             "Hujjatlaringizni birlashtiring, bo‘ling, siqing, tahrirlang va boshqa formatlarga o‘tkazing — hammasi bitta sahifada.",
-            "Hüccätleriňizni birleştirip, bölsip, sıqsıp, tahrirlep, başqa formatlara ötkäzing — hamması bir sahifada.",
+            "Hujjatlaringizni birlaştiring, böling, siqing, tahrirlang va boşqa formatlarga ötkazing — hammasi bitta sahifada.",
             "Ҳужжатларингизни бирлаштиринг, бўлинг, сиқинг, таҳрирланг ва бошқа форматларга ўтказинг — ҳаммаси бир саҳифада.",
             "Объединяйте, разделяйте, сжимайте, редактируйте и конвертируйте документы — всё на одной странице.",
             "Merge, split, compress, annotate and convert your documents — all on one page.",
@@ -2528,7 +2528,7 @@
         ],
         'pdf.trust': [
             "Fayllaringiz serverga yuklanmaydi — hammasi brauzeringizda xavfsiz bajariladi",
-            "Failliyleriniz serverga yüklenmeydi — hamması brauzeriñizde xavfsiz bajarıladi",
+            "Fayllaringiz serverga yuklanmaydi — hammasi brauzeringizda xavfsiz bajariladi",
             "Файлларингиз серверга юкланмайди — ҳаммаси браузерингизда хавфсиз бажарилади",
             "Ваши файлы не загружаются на сервер — всё безопасно выполняется в браузере",
             "Your files are never uploaded — everything runs securely in your browser",
@@ -2544,7 +2544,7 @@
         ],
         'tool.merge': [
             "PDF birlashtirish",
-            "PDF birleştirme",
+            "PDF birlaştiriş",
             "PDF бирлаштириш",
             "Объединить PDF",
             "Merge PDF",
@@ -2560,7 +2560,7 @@
         ],
         'tool.merge.desc': [
             "Bir nechta PDF’ni tartib bilan bitta faylga qo‘shing",
-            "Bir neçe PDF’ni tertip bilen bir faylga qoşuñ",
+            "Bir neçta PDF’ni tartib bilan bitta faylga qöşing",
             "Бир неча PDF’ни тартиб билан битта файлга қўшинг",
             "Соедините несколько PDF в один файл в нужном порядке",
             "Combine multiple PDFs into one file in your order",
@@ -2576,7 +2576,7 @@
         ],
         'tool.split': [
             "Bo‘lish / ajratish",
-            "Böliş / ayırış",
+            "Böliş / ajratiş",
             "Бўлиш / ажратиш",
             "Разделить PDF",
             "Split PDF",
@@ -2592,7 +2592,7 @@
         ],
         'tool.split.desc': [
             "Sahifalarni tanlab bitta PDF yoki alohida PDF’lar (ZIP) oling",
-            "Sahifalarnı seçip bir PDF yaki ayrı PDF’ler (ZIP) alıñ",
+            "Sahifalarni tanlab bitta PDF yoki alohida PDF’lar (ZIP) oling",
             "Саҳифаларни танлаб битта PDF ёки алоҳида PDF’лар (ZIP) олинг",
             "Извлеките нужные страницы в один PDF или отдельные файлы (ZIP)",
             "Extract selected pages as one PDF or separate files (ZIP)",
@@ -2608,7 +2608,7 @@
         ],
         'tool.compress': [
             "PDF siqish",
-            "PDF sıkıştırma",
+            "PDF siqiş",
             "PDF сиқиш",
             "Сжать PDF",
             "Compress PDF",
@@ -2624,7 +2624,7 @@
         ],
         'tool.compress.desc': [
             "Sifatni moslashtirib fayl hajmini kamaytiring",
-            "Sıfatnı moslaştırıp fayl hajminı azaltıñ",
+            "Sifatni moslaştirib fayl hajmini kamaytiring",
             "Сифатни мослаштириб файл ҳажмини камайтиринг",
             "Уменьшите размер файла, выбрав нужное качество",
             "Reduce file size while choosing the quality level",
@@ -2656,7 +2656,7 @@
         ],
         'tool.pdf2img.desc': [
             "Sahifalarni JPG yoki PNG qilib yuklab oling",
-            "Sahifalarnı JPG yaki PNG qılıp yüklenip alıñ",
+            "Sahifalarni JPG yoki PNG qilib yuklab oling",
             "Саҳифаларни JPG ёки PNG қилиб юклаб олинг",
             "Сохраните страницы как JPG или PNG",
             "Export pages as JPG or PNG images",
@@ -2688,7 +2688,7 @@
         ],
         'tool.img2pdf.desc': [
             "JPG, PNG, WebP rasmlardan PDF yarating",
-            "JPG, PNG, WebP rasmalardan PDF yaratıñ",
+            "JPG, PNG, WebP rasmlardan PDF yarating",
             "JPG, PNG, WebP расмлардан PDF яратинг",
             "Создайте PDF из JPG, PNG, WebP",
             "Create a PDF from JPG, PNG or WebP images",
@@ -2704,7 +2704,7 @@
         ],
         'tool.rotate': [
             "Aylantirish / tartib",
-            "Aylandırış / tertip",
+            "Aylantiriş / tartib",
             "Айлантириш / тартиб",
             "Поворот и порядок",
             "Rotate & Reorder",
@@ -2720,7 +2720,7 @@
         ],
         'tool.rotate.desc': [
             "Sahifalarni 90° burang, o‘chiring va o‘rnini almashtiring",
-            "Sahifalarnı 90° burıp, öçürüp, ornın almastırıñ",
+            "Sahifalarni 90° burang, öçiring va örnini almaştiring",
             "Саҳифаларни 90° буринг, ўчиринг ва ўрнини алмаштиринг",
             "Поворачивайте на 90°, удаляйте и меняйте страницы местами",
             "Rotate 90°, remove and reorder pages",
@@ -2736,7 +2736,7 @@
         ],
         'tool.edit': [
             "Tahrirlash / muhr",
-            "Tahrirleme / möhür",
+            "Tahrirlaş / muhr",
             "Таҳрирлаш / муҳр",
             "Редактировать / печать",
             "Edit / Annotate",
@@ -2752,7 +2752,7 @@
         ],
         'tool.edit.desc': [
             "Matn, imzo yoki muhr qo‘ying, kerakli joyni yoping",
-            "Matn, imza yaki möhür qoyıp, kerekli joynı yapıñ",
+            "Matn, imzo yoki muhr qöying, kerakli joyni yoping",
             "Матн, имзо ёки муҳр қўйинг, керакли жойни ёпинг",
             "Добавьте текст, подпись или печать, скройте участок",
             "Add text, signature or stamp, cover an area",
@@ -2768,7 +2768,7 @@
         ],
         'tool.number': [
             "Raqam va Watermark",
-            "Raqam ve Watermark",
+            "Raqam va Watermark",
             "Рақам ва Watermark",
             "Номера и водяной знак",
             "Numbers & Watermark",
@@ -2784,7 +2784,7 @@
         ],
         'tool.number.desc': [
             "Sahifa raqami va suv belgisini qo‘shing",
-            "Sahife raqamı ve suv belgisini qoşuñ",
+            "Sahifa raqami va suv belgisini qöşing",
             "Саҳифа рақами ва сув белгисини қўшинг",
             "Добавьте нумерацию и водяной знак",
             "Add page numbers and a watermark",
@@ -2816,7 +2816,7 @@
         ],
         'tool.docx.desc': [
             "Matnli PDF’dan .docx hujjati yarating",
-            "Matnlı PDF’dan .docx hüccäti yaratıñ",
+            "Matnli PDF’dan .docx hujjati yarating",
             "Матнли PDF’дан .docx ҳужжати яратинг",
             "Создайте .docx из PDF с текстом",
             "Create a .docx document from a text-based PDF",
@@ -2832,8 +2832,8 @@
         ],
         'pdf.back': [
             "Barcha vositalar",
-            "Barça vasitalar",
-            "Барча воситалари",
+            "Barça vositalar",
+            "Барча воситалар",
             "Все инструменты",
             "All tools",
             "Barlıq qurallar",
@@ -2848,7 +2848,7 @@
         ],
         'pdf.drop.title': [
             "Faylni tanlang yoki bu yerga tashlang",
-            "Faylnı seçiñ yaki bu yerge taşlañ",
+            "Faylni tanlang yoki bu yerga taşlang",
             "Файлни танланг ёки бу ерга ташланг",
             "Выберите файл или перетащите сюда",
             "Choose a file or drop it here",
@@ -2864,7 +2864,7 @@
         ],
         'pdf.drop.desc': [
             "Bir nechta faylni birga yuklash mumkin",
-            "Bir neçe faylnı birge yüklemek mümkün",
+            "Bir neçta faylni birga yuklaş mumkin",
             "Бир неча файлни бирга юклаш мумкин",
             "Можно загрузить несколько файлов",
             "You can upload multiple files",
@@ -2880,7 +2880,7 @@
         ],
         'pdf.files': [
             "Fayllar",
-            "Faillar",
+            "Fayllar",
             "Файллар",
             "Файлы",
             "Files",
@@ -2896,7 +2896,7 @@
         ],
         'pdf.addMore': [
             "Fayl qo‘shish",
-            "Fayl qoşuş",
+            "Fayl qöşiş",
             "Файл қўшиш",
             "Добавить файлы",
             "Add files",
@@ -2910,12 +2910,12 @@
             "ファイルを追加",
             "파일 추가"
         ],
-        'pdf.remove': ["O‘chirish", "Öçürüş", "Ўчириш", "Удалить", "Remove", "Óshiriw", "Sil", "Өшіру", "Өчүрүү", "Нест кардан", "Aýyr", "删除", "削除", "삭제"],
-        'pdf.up': ["Yuqoriga", "Yukarığa", "Юқорига", "Выше", "Move up", "Joqarıǵa", "Yukarı", "Жоғары", "Жогору", "Боло", "Ýokary", "上移", "上へ", "위로"],
-        'pdf.down': ["Pastga", "Aşağığa", "Пастга", "Ниже", "Move down", "Tómenge", "Aşağı", "Төмен", "Төмөн", "Поён", "Aşak", "下移", "下へ", "아래로"],
+        'pdf.remove': ["O‘chirish", "Öçiriş", "Ўчириш", "Удалить", "Remove", "Óshiriw", "Sil", "Өшіру", "Өчүрүү", "Нест кардан", "Aýyr", "删除", "削除", "삭제"],
+        'pdf.up': ["Yuqoriga", "Yuqoriga", "Юқорига", "Выше", "Move up", "Joqarıǵa", "Yukarı", "Жоғары", "Жогору", "Боло", "Ýokary", "上移", "上へ", "위로"],
+        'pdf.down': ["Pastga", "Pastga", "Пастга", "Ниже", "Move down", "Tómenge", "Aşağı", "Төмен", "Төмөн", "Поён", "Aşak", "下移", "下へ", "아래로"],
         'pdf.process': [
             "Bajarish",
-            "Bajarış",
+            "Bajariş",
             "Бажариш",
             "Выполнить",
             "Process",
@@ -2931,7 +2931,7 @@
         ],
         'pdf.download': [
             "Yuklab olish",
-            "Yüklenip aliş",
+            "Yuklab oliş",
             "Юклаб олиш",
             "Скачать",
             "Download",
@@ -2947,7 +2947,7 @@
         ],
         'pdf.downloadZip': [
             "ZIP yuklab olish",
-            "ZIP yüklenip aliş",
+            "ZIP yuklab oliş",
             "ZIP юклаб олиш",
             "Скачать ZIP",
             "Download ZIP",
@@ -2979,7 +2979,7 @@
         ],
         'pdf.progress': [
             "{done} / {total} sahifa qayta ishlanmoqda…",
-            "{done} / {total} sahife qayta işlenmekte…",
+            "{done} / {total} sahifa qayta işlanmoqda…",
             "{done} / {total} саҳифа қайта ишланмоқда…",
             "Обработка: {done} / {total} стр.…",
             "Processing {done} / {total} pages…",
@@ -2993,10 +2993,10 @@
             "{done} / {total} ページを処理中…",
             "{done} / {total}페이지 처리 중…"
         ],
-        'pdf.ready': ["Tayyor", "Tayyar", "Тайёр", "Готово", "Ready", "Tayar", "Hazır", "Дайын", "Даяр", "Тайёр", "Taýýar", "已完成", "準備完了", "준비 완료"],
+        'pdf.ready': ["Tayyor", "Tayyor", "Тайёр", "Готово", "Ready", "Tayar", "Hazır", "Дайын", "Даяр", "Тайёр", "Taýýar", "已完成", "準備完了", "준비 완료"],
         'pdf.empty': [
             "Avval fayl yuklang",
-            "Avval fayl yükleniñ",
+            "Avval fayl yuklang",
             "Аввал файл юкланг",
             "Сначала загрузите файл",
             "Upload a file first",
@@ -3012,7 +3012,7 @@
         ],
         'pdf.fileInfo': [
             "{name} · {pages} sahifa · {size}",
-            "{name} · {pages} sahife · {size}",
+            "{name} · {pages} sahifa · {size}",
             "{name} · {pages} саҳифа · {size}",
             "{name} · {pages} стр. · {size}",
             "{name} · {pages} pages · {size}",
@@ -3028,7 +3028,7 @@
         ],
         'pdf.pageCount': [
             "{n} sahifa",
-            "{n} sahife",
+            "{n} sahifa",
             "{n} саҳифа",
             "{n} стр.",
             "{n} pages",
@@ -3044,7 +3044,7 @@
         ],
         'pdf.err.ext': [
             "Faqat {ext} formatidagi fayllar qabul qilinadi",
-            "Faqat {ext} formatındakı faillar qabul qılınadı",
+            "Faqat {ext} formatidagi fayllar qabul qilinadi",
             "Фақат {ext} форматидаги файллар қабул қилинади",
             "Поддерживаются только файлы {ext}",
             "Only {ext} files are accepted",
@@ -3060,7 +3060,7 @@
         ],
         'pdf.err.password': [
             "Bu PDF parol bilan himoyalangan — avval parolini olib tashlang",
-            "Bu PDF parol bilen qorğalğan — avval parolnı alıp taşlañ",
+            "Bu PDF parol bilan himoyalangan — avval parolini olib taşlang",
             "Бу PDF парол билан ҳимояланган — аввал паролни олиб ташланг",
             "Этот PDF защищён паролем — сначала снимите пароль",
             "This PDF is password-protected — remove the password first",
@@ -3076,7 +3076,7 @@
         ],
         'pdf.err.empty': [
             "Fayl bo‘sh yoki o‘qib bo‘lmaydi",
-            "Fayl boş yaki oqılamaydı",
+            "Fayl böş yoki öqib bölmaydi",
             "Файл бўш ёки ўқиб бўлмайди",
             "Файл пуст или не читается",
             "The file is empty or cannot be read",
@@ -3092,7 +3092,7 @@
         ],
         'pdf.err.lib': [
             "Kutubxona yuklanmadi — internet aloqasini tekshiring",
-            "Kütüphane yüklenmedi — internet alaqasını tekshiriñ",
+            "Kutubxona yuklanmadi — internet aloqasini tekşiring",
             "Кутубхона юкланмади — интернет алоқасини текширинг",
             "Не удалось загрузить библиотеку — проверьте интернет",
             "A library failed to load — check your connection",
@@ -3108,7 +3108,7 @@
         ],
         'pdf.err.pages': [
             "Kamida {n} ta sahifa kerak",
-            "Kamında {n} sahife kerek",
+            "Kamida {n} ta sahifa kerak",
             "Камида {n} та саҳифа керак",
             "Нужно минимум {n} стр.",
             "At least {n} page(s) required",
@@ -3124,7 +3124,7 @@
         ],
         'pdf.err.noSelection': [
             "Kamida bitta sahifani tanlang",
-            "Kamında bir sahifenı seçiñ",
+            "Kamida bitta sahifani tanlang",
             "Камида битта саҳифани танланг",
             "Выберите хотя бы одну страницу",
             "Select at least one page",
@@ -3140,8 +3140,8 @@
         ],
         'merge.hint': [
             "Fayllarni sudrab tartibini o‘zgartiring",
-            "Faillarnı sürüp tertipinı özgartiriñ",
-            "Файлларни судраб тартибини ўзгайтиринг",
+            "Fayllarni sudrab tartibini özgartiring",
+            "Файлларни судраб тартибини ўзгартиринг",
             "Перетащите файлы, чтобы изменить порядок",
             "Drag files to change their order",
             "Fayllardı tartıp tártibin ózgertiń",
@@ -3156,7 +3156,7 @@
         ],
         'split.select': [
             "Sahifalarni bosing yoki diapazon kiriting",
-            "Sahifalarnı basıñ yaki diapazon kiritiñ",
+            "Sahifalarni bosing yoki diapazon kiriting",
             "Саҳифаларни босинг ёки диапазон киритинг",
             "Нажимайте на страницы или введите диапазон",
             "Click pages or enter a range",
@@ -3172,7 +3172,7 @@
         ],
         'split.range': [
             "Diapazon (masalan: 1, 3-5, 8)",
-            "Diapazon (meselen: 1, 3-5, 8)",
+            "Diapazon (masalan: 1, 3-5, 8)",
             "Диапазон (масалан: 1, 3-5, 8)",
             "Диапазон (например: 1, 3-5, 8)",
             "Range (e.g. 1, 3-5, 8)",
@@ -3204,7 +3204,7 @@
         ],
         'split.all': [
             "Hammasini tanlash",
-            "Hammasını seçme",
+            "Hammasini tanlaş",
             "Ҳаммасини танлаш",
             "Выбрать все",
             "Select all",
@@ -3220,7 +3220,7 @@
         ],
         'split.none': [
             "Tanlovni tozalash",
-            "Seçimni tozalaş",
+            "Tanlovni tozalaş",
             "Танловни тозалаш",
             "Снять выбор",
             "Clear selection",
@@ -3236,7 +3236,7 @@
         ],
         'split.single': [
             "Bitta PDF",
-            "Bir PDF",
+            "Bitta PDF",
             "Битта PDF",
             "Один PDF",
             "Single PDF",
@@ -3252,7 +3252,7 @@
         ],
         'split.separate': [
             "Alohida PDF’lar (ZIP)",
-            "Ayrı PDF’ler (ZIP)",
+            "Alohida PDF’lar (ZIP)",
             "Алоҳида PDF’лар (ZIP)",
             "Отдельные PDF (ZIP)",
             "Separate PDFs (ZIP)",
@@ -3268,7 +3268,7 @@
         ],
         'split.count': [
             "{n} ta sahifa tanlandi",
-            "{n} sahife seçildi",
+            "{n} ta sahifa tanlandi",
             "{n} та саҳифа танланди",
             "Выбрано страниц: {n}",
             "{n} page(s) selected",
@@ -3284,7 +3284,7 @@
         ],
         'comp.level': [
             "Siqish darajasi",
-            "Sıkıştırma derecesi",
+            "Siqiş darajasi",
             "Сиқиш даражаси",
             "Степень сжатия",
             "Compression level",
@@ -3300,7 +3300,7 @@
         ],
         'comp.light': [
             "Yengil (yuqori sifat)",
-            "Yengil (yuqarı sıfat)",
+            "Yengil (yuqori sifat)",
             "Енгил (юқори сифат)",
             "Лёгкое (высокое качество)",
             "Light (high quality)",
@@ -3316,7 +3316,7 @@
         ],
         'comp.medium': [
             "O‘rtacha (tavsiya etilgan)",
-            "Ortança (tavsiye etilgen)",
+            "Örtaça (tavsiya etilgan)",
             "Ўртача (тавсия этилган)",
             "Среднее (рекомендуется)",
             "Medium (recommended)",
@@ -3332,7 +3332,7 @@
         ],
         'comp.strong': [
             "Kuchli (minimal hajm)",
-            "Küçli (minimal hajım)",
+            "Kuçli (minimal hajm)",
             "Кучли (минимал ҳажм)",
             "Сильное (минимум размера)",
             "Strong (smallest size)",
@@ -3348,7 +3348,7 @@
         ],
         'comp.size': [
             "Asl hajm → Yangi hajm",
-            "Asıl hajım → Yaña hajım",
+            "Asl hajm → Yangi hajm",
             "Асл ҳажм → Янги ҳажм",
             "Исходный размер → Новый размер",
             "Original → Compressed",
@@ -3364,7 +3364,7 @@
         ],
         'comp.saved': [
             "{p}% kamaydi",
-            "{p}% azaldı",
+            "{p}% kamaydi",
             "{p}% камайди",
             "−{p}%",
             "{p}% smaller",
@@ -3380,7 +3380,7 @@
         ],
         'comp.bigger': [
             "Siqilgan fayl aslidan kichik emas — asl fayl saqlandi",
-            "Sıkıştırılğan fayl asıldan kiçik emes — asıl fayl saqlandı",
+            "Siqilgan fayl aslidan kiçik emas — asl fayl saqlandi",
             "Сиқилган файл аслидан кичик эмас — асл файл сақланди",
             "Сжатый файл не меньше исходного — сохранён оригинал",
             "Compressed file is not smaller — keeping the original",
@@ -3397,7 +3397,7 @@
         'img.format': ["Format", "Format", "Формат", "Формат", "Format", "Format", "Biçim", "Формат", "Формат", "Формат", "Format", "格式", "形式", "형식"],
         'img.quality': [
             "Sifat (JPG)",
-            "Sıfat (JPG)",
+            "Sifat (JPG)",
             "Сифат (JPG)",
             "Качество (JPG)",
             "Quality (JPG)",
@@ -3413,7 +3413,7 @@
         ],
         'img.dpi': [
             "Aniqlik (DPI)",
-            "Anıqlıq (DPI)",
+            "Aniqlik (DPI)",
             "Аниқлик (DPI)",
             "Разрешение (DPI)",
             "Resolution (DPI)",
@@ -3427,10 +3427,10 @@
             "解像度 (DPI)",
             "해상도 (DPI)"
         ],
-        'img.page': ["Sahifa", "Sahife", "Саҳифа", "Страница", "Page", "Bet", "Sayfa", "Бет", "Бет", "Саҳифа", "Sahypa", "页面", "ページ", "페이지"],
+        'img.page': ["Sahifa", "Sahifa", "Саҳифа", "Страница", "Page", "Bet", "Sayfa", "Бет", "Бет", "Саҳифа", "Sahypa", "页面", "ページ", "페이지"],
         'img.one': [
             "Bitta sahifani yuklab olish",
-            "Bir sahifeni yüklenip aliş",
+            "Bitta sahifani yuklab oliş",
             "Битта саҳифани юклаб олиш",
             "Скачать одну страницу",
             "Download one page",
@@ -3446,7 +3446,7 @@
         ],
         'img.all': [
             "Hammasini ZIP qilib yuklab olish",
-            "Hammasını ZIP qılıp yüklenip aliş",
+            "Hammasini ZIP qilib yuklab oliş",
             "Ҳаммасини ZIP қилиб юклаб олиш",
             "Скачать все в ZIP",
             "Download all as ZIP",
@@ -3462,7 +3462,7 @@
         ],
         'img2pdf.size': [
             "Sahifa o‘lchami",
-            "Sahife ölçemi",
+            "Sahifa ölçami",
             "Саҳифа ўлчами",
             "Размер страницы",
             "Page size",
@@ -3479,7 +3479,7 @@
         'img2pdf.a4': ["A4", "A4", "A4", "A4", "A4", "A4", "A4", "A4", "A4", "A4", "A4", "A4", "A4", "A4"],
         'img2pdf.auto': [
             "Avto (rasm bo‘yicha)",
-            "Avto (rasm boyınça)",
+            "Avto (rasm böyiça)",
             "Авто (расм бўйича)",
             "Авто (по размеру картинки)",
             "Auto (image size)",
@@ -3511,7 +3511,7 @@
         ],
         'img2pdf.portrait': [
             "Kitob",
-            "Kitap",
+            "Kitob",
             "Китоб",
             "Книжная",
             "Portrait",
@@ -3531,7 +3531,7 @@
             "Альбом",
             "Альбомная",
             "Landscape",
-            "Albоm",
+            "Albom",
             "Yatay",
             "Альбомдық",
             "Альбом",
@@ -3543,7 +3543,7 @@
         ],
         'img2pdf.margin': [
             "Chekka bo‘shliq",
-            "Çekke boşluq",
+            "Çekka böşliq",
             "Чекка бўшлиқ",
             "Поля",
             "Margin",
@@ -3557,12 +3557,12 @@
             "余白",
             "여백"
         ],
-        'img2pdf.m0': ["Yo‘q", "Yoq", "Йўқ", "Нет", "None", "Joq", "Yok", "Жоқ", "Жок", "Не", "Ýok", "无", "なし", "없음"],
+        'img2pdf.m0': ["Yo‘q", "Yöq", "Йўқ", "Нет", "None", "Joq", "Yok", "Жоқ", "Жок", "Не", "Ýok", "无", "なし", "없음"],
         'img2pdf.m1': ["Kichik", "Kiçik", "Кичик", "Малые", "Small", "Kishi", "Küçük", "Кіші", "Кичине", "Хурд", "Kiçi", "小", "小", "작게"],
         'img2pdf.m2': ["Katta", "Katta", "Катта", "Большие", "Large", "Úlken", "Büyük", "Үлкен", "Чоң", "Калон", "Uly", "大", "大", "크게"],
         'rot.left': [
             "90° chapga",
-            "90° çepke",
+            "90° çapga",
             "90° чапга",
             "90° влево",
             "90° left",
@@ -3578,7 +3578,7 @@
         ],
         'rot.right': [
             "90° o‘ngga",
-            "90° oñğa",
+            "90° öngga",
             "90° ўнгга",
             "90° вправо",
             "90° right",
@@ -3592,11 +3592,11 @@
             "90° 右へ",
             "90° 오른쪽으로"
         ],
-        'rot.delete': ["O‘chirish", "Öçürüş", "Ўчириш", "Удалить", "Remove", "Óshiriw", "Sil", "Өшіру", "Өчүрүү", "Нест кардан", "Poz", "删除", "削除", "삭제"],
-        'edit.page': ["Sahifa", "Sahife", "Саҳифа", "Страница", "Page", "Bet", "Sayfa", "Бет", "Бет", "Саҳифа", "Sahypa", "页面", "ページ", "페이지"],
+        'rot.delete': ["O‘chirish", "Öçiriş", "Ўчириш", "Удалить", "Remove", "Óshiriw", "Sil", "Өшіру", "Өчүрүү", "Нест кардан", "Poz", "删除", "削除", "삭제"],
+        'edit.page': ["Sahifa", "Sahifa", "Саҳифа", "Страница", "Page", "Bet", "Sayfa", "Бет", "Бет", "Саҳифа", "Sahypa", "页面", "ページ", "페이지"],
         'edit.addText': [
             "Matn qo‘shish",
-            "Matn qoşuş",
+            "Matn qöşiş",
             "Матн қўшиш",
             "Добавить текст",
             "Add text",
@@ -3612,7 +3612,7 @@
         ],
         'edit.addStamp': [
             "Muhr / imzo (PNG)",
-            "Möhür / imza (PNG)",
+            "Muhr / imzo (PNG)",
             "Муҳр / имзо (PNG)",
             "Печать / подпись (PNG)",
             "Stamp / signature (PNG)",
@@ -3628,7 +3628,7 @@
         ],
         'edit.whiteout': [
             "Oq to‘rtburchak",
-            "Aq törtburchaq",
+            "Oq törtburçak",
             "Оқ тўртбурчак",
             "Белый прямоугольник",
             "Whiteout box",
@@ -3643,12 +3643,12 @@
             "흰 사각형"
         ],
         'edit.textVal': ["Matn", "Matn", "Матн", "Текст", "Text", "Tekst", "Metin", "Мәтін", "Текст", "Матн", "Tekst", "文字", "テキスト", "텍스트"],
-        'edit.textSize': ["O‘lcham", "Ölçem", "Ўлчам", "Размер", "Size", "Ólshem", "Boyut", "Өлшемі", "Өлчөмү", "Андоза", "Ölçeg", "字号", "サイズ", "크기"],
-        'edit.color': ["Rang", "Reñ", "Ранг", "Цвет", "Color", "Reń", "Renk", "Түс", "Түс", "Ранг", "Reňk", "颜色", "色", "색상"],
+        'edit.textSize': ["O‘lcham", "Ölçam", "Ўлчам", "Размер", "Size", "Ólshem", "Boyut", "Өлшемі", "Өлчөмү", "Андоза", "Ölçeg", "字号", "サイズ", "크기"],
+        'edit.color': ["Rang", "Rang", "Ранг", "Цвет", "Color", "Reń", "Renk", "Түс", "Түс", "Ранг", "Reňk", "颜色", "色", "색상"],
         'edit.hint': [
             "Elementni bosing va sudrab joylashtiring; burchakdan o‘lchamini o‘zgartiring",
-            "Elementnı basıp sürüp joyalaştırıñ; burçaqdan ölçemin özgartiriñ",
-            "Элементни босинг ва судраб жойлаштиринг; бурчакдан ўлчамини ўзгайтиринг",
+            "Elementni bosing va sudrab joylaştiring; burçakdan ölçamini özgartiring",
+            "Элементни босинг ва судраб жойлаштиринг; бурчакдан ўлчамини ўзгартиринг",
             "Нажмите и перетащите элемент; измените размер за угол",
             "Click and drag an element; resize from its corner",
             "Elementti basıń hám tartıp jaylastırıń; múyeshten ólshemin ózgertiń",
@@ -3663,7 +3663,7 @@
         ],
         'edit.deleteSel': [
             "Tanlanganini o‘chirish",
-            "Seçilgenini öçürüş",
+            "Tanlanganini öçiriş",
             "Танланганини ўчириш",
             "Удалить выбранное",
             "Delete selected",
@@ -3679,7 +3679,7 @@
         ],
         'edit.reset': [
             "O‘zgarishlarni bekor qilish",
-            "Özgerişlerni biqar qılış",
+            "Özgarişlarni bekor qiliş",
             "Ўзгаришларни бекор қилиш",
             "Отменить изменения",
             "Reset changes",
@@ -3695,7 +3695,7 @@
         ],
         'edit.mode.edit': [
             "Matnni tahrirlash",
-            "Matnı tahrirleme",
+            "Matnni tahrirlaş",
             "Матнни таҳрирлаш",
             "Редактировать текст",
             "Edit text",
@@ -3711,7 +3711,7 @@
         ],
         'edit.mode.add': [
             "Matn qo‘shish (overlay)",
-            "Matn qoşuş (overlay)",
+            "Matn qöşiş (overlay)",
             "Матн қўшиш (overlay)",
             "Добавить текст (оверлей)",
             "Add text (overlay)",
@@ -3727,7 +3727,7 @@
         ],
         'edit.detecting': [
             "Matn bloklari aniqlanmoqda…",
-            "Matn blokları anıqlanmaqtа…",
+            "Matn bloklari aniqlanmoqda…",
             "Матн блоклари аниқланмоқда…",
             "Определение блоков текста…",
             "Detecting text blocks…",
@@ -3743,7 +3743,7 @@
         ],
         'edit.noText': [
             "Bu sahifada tahrirlanadigan matn topilmadi",
-            "Bu sahifede tahrirlenedigan matn tapılmadı",
+            "Bu sahifada tahrirlanadigan matn topilmadi",
             "Бу саҳифада таҳрирланадиган матн топилмади",
             "На этой странице редактируемый текст не найден",
             "No editable text found on this page",
@@ -3758,14 +3758,14 @@
             "이 페이지에서 편집 가능한 텍스트를 찾지 못했습니다"
         ],
         'edit.font': ["Shrift", "Şrift", "Шрифт", "Шрифт", "Font", "Shrift", "Yazı tipi", "Қаріп", "Шрифт", "Шрифт", "Şrift", "字体", "フォント", "글꼴"],
-        'edit.bold': ["Qalin", "Qalın", "Қалин", "Жирный", "Bold", "Qalıń", "Kalın", "Жуан", "Калың", "Ғафс", "Galyň", "粗体", "太字", "굵게"],
-        'edit.italic': ["Yotiq", "Yatıq", "Ётиқ", "Курсив", "Italic", "Qıya", "İtalik", "Көлбеу", "Жантаюу", "Хам", "Ýapgyt", "斜体", "斜体", "기울임"],
-        'edit.alignL': ["Chap", "Çep", "Чап", "Слева", "Left", "Shep", "Sol", "Солға", "Солго", "Чап", "Çep", "左对齐", "左揃え", "왼쪽"],
-        'edit.alignC': ["O‘rta", "Orta", "Ўрта", "По центру", "Center", "Orta", "Orta", "Ортаға", "Ортого", "Марказ", "Orta", "居中", "中央揃え", "가운데"],
-        'edit.alignR': ["O‘ng", "Oñ", "Ўнг", "Справа", "Right", "Oń", "Sağ", "Оңға", "Оңго", "Рост", "Sag", "右对齐", "右揃え", "오른쪽"],
+        'edit.bold': ["Qalin", "Qalin", "Қалин", "Жирный", "Bold", "Qalıń", "Kalın", "Жуан", "Калың", "Ғафс", "Galyň", "粗体", "太字", "굵게"],
+        'edit.italic': ["Yotiq", "Yotiq", "Ётиқ", "Курсив", "Italic", "Qıya", "İtalik", "Көлбеу", "Жантаюу", "Хам", "Ýapgyt", "斜体", "斜体", "기울임"],
+        'edit.alignL': ["Chap", "Çap", "Чап", "Слева", "Left", "Shep", "Sol", "Солға", "Солго", "Чап", "Çep", "左对齐", "左揃え", "왼쪽"],
+        'edit.alignC': ["O‘rta", "Örta", "Ўрта", "По центру", "Center", "Orta", "Orta", "Ортаға", "Ортого", "Марказ", "Orta", "居中", "中央揃え", "가운데"],
+        'edit.alignR': ["O‘ng", "Öng", "Ўнг", "Справа", "Right", "Oń", "Sağ", "Оңға", "Оңго", "Рост", "Sag", "右对齐", "右揃え", "오른쪽"],
         'edit.apply': [
             "Qo‘llash",
-            "Qollau",
+            "Qöllaş",
             "Қўллаш",
             "Применить",
             "Apply",
@@ -3781,7 +3781,7 @@
         ],
         'edit.editHint': [
             "Mavjud matnni bosib tahrirlang; yangi yozuv/rasm uchun «Matn qo‘shish» rejimini tanlang",
-            "Mavjud matnı basıp tahrirleñ; yaña yazuv/rasm üşün «Matn qoşuş» rejimini tanlañ",
+            "Mavjud matnni bosib tahrirlang; yangi yozuv/rasm uçun «Matn qöşiş» rejimini tanlang",
             "Мавжуд матнни босиб таҳрирланг; янги ёзув/расм учун «Матн қўшиш» режимини танланг",
             "Нажмите на существующий текст для редактирования; для новой надписи выберите режим «Добавить текст»",
             "Click existing text to edit it; choose “Add text” mode for new overlays",
@@ -3797,7 +3797,7 @@
         ],
         'num.enable': [
             "Sahifa raqami qo‘shish",
-            "Sahife raqamı qoşuş",
+            "Sahifa raqami qöşiş",
             "Саҳифа рақамини қўшиш",
             "Добавить нумерацию",
             "Add page numbers",
@@ -3845,11 +3845,11 @@
             "位置",
             "위치"
         ],
-        'num.bottom': ["Pastki", "Aşağı", "Пастки", "Снизу", "Bottom", "Tómengi", "Alt", "Төменгі", "Төмөнкү", "Поён", "Aşaky", "底部", "下部", "하단"],
-        'num.top': ["Yuqori", "Yukarı", "Юқори", "Сверху", "Top", "Joqarǵı", "Üst", "Жоғарғы", "Жогорку", "Боло", "Ýokarky", "顶部", "上部", "상단"],
-        'num.left': ["Chap", "Çep", "Чап", "Слева", "Left", "Shep", "Sol", "Сол", "Сол", "Чап", "Çep", "左侧", "左", "왼쪽"],
-        'num.center': ["O‘rta", "Orta", "Ўрта", "По центру", "Center", "Orta", "Orta", "Орта", "Орто", "Марказ", "Orta", "居中", "中央", "가운데"],
-        'num.right': ["O‘ng", "Oñ", "Ўнг", "Справа", "Right", "Oń", "Sağ", "Оң", "Оң", "Рост", "Sag", "右侧", "右", "오른쪽"],
+        'num.bottom': ["Pastki", "Pastki", "Пастки", "Снизу", "Bottom", "Tómengi", "Alt", "Төменгі", "Төмөнкү", "Поён", "Aşaky", "底部", "下部", "하단"],
+        'num.top': ["Yuqori", "Yuqori", "Юқори", "Сверху", "Top", "Joqarǵı", "Üst", "Жоғарғы", "Жогорку", "Боло", "Ýokarky", "顶部", "上部", "상단"],
+        'num.left': ["Chap", "Çap", "Чап", "Слева", "Left", "Shep", "Sol", "Сол", "Сол", "Чап", "Çep", "左侧", "左", "왼쪽"],
+        'num.center': ["O‘rta", "Örta", "Ўрта", "По центру", "Center", "Orta", "Orta", "Орта", "Орто", "Марказ", "Orta", "居中", "中央", "가운데"],
+        'num.right': ["O‘ng", "Öng", "Ўнг", "Справа", "Right", "Oń", "Sağ", "Оң", "Оң", "Рост", "Sag", "右侧", "右", "오른쪽"],
         'wm.enable': [
             "Suv belgisi (Watermark)",
             "Suv belgisi (Watermark)",
@@ -3869,7 +3869,7 @@
         'wm.text': ["Matn", "Matn", "Матн", "Текст", "Text", "Tekst", "Metin", "Мәтін", "Текст", "Матн", "Tekst", "文字", "テキスト", "텍스트"],
         'wm.opacity': [
             "Shaffoflik",
-            "Şeffaflıq",
+            "Şaffoflik",
             "Шаффофлик",
             "Прозрачность",
             "Opacity",
@@ -3883,8 +3883,8 @@
             "不透明度",
             "불투명도"
         ],
-        'wm.angle': ["Burchak", "Burçaq", "Бурчак", "Наклон", "Angle", "Múyesh", "Açı", "Бұрыш", "Бурч", "Кунҷ", "Burç", "角度", "角度", "각도"],
-        'wm.diagonal': ["Qiya", "Qıya", "Қия", "Диагональный", "Diagonal", "Qıya", "Çapraz", "Қиғаш", "Кыйгач", "Қиёқ", "Ýatyk", "斜向", "斜め", "대각선"],
+        'wm.angle': ["Burchak", "Burçak", "Бурчак", "Наклон", "Angle", "Múyesh", "Açı", "Бұрыш", "Бурч", "Кунҷ", "Burç", "角度", "角度", "각도"],
+        'wm.diagonal': ["Qiya", "Qiya", "Қия", "Диагональный", "Diagonal", "Qıya", "Çapraz", "Қиғаш", "Кыйгач", "Қиёқ", "Ýatyk", "斜向", "斜め", "대각선"],
         'wm.flat': [
             "Gorizontal",
             "Gorizontal",
@@ -3903,7 +3903,7 @@
         ],
         'docx.warn': [
             "Eslatma: skanerlangan yoki murakkab jadvalli PDF’larda matn va formatlash to‘liq saqlanmasligi mumkin (Beta).",
-            "Eslatma: skanerlenip yaki muräkkep cavallı PDF’lerde matn ve formatlash tolıq saqlanması mumkin emes (Beta).",
+            "Eslatma: skanerlangan yoki murakkab jadvalli PDF’larda matn va formatlaş töliq saqlanmasligi mumkin (Beta).",
             "Эслатма: сканерланган ёки мураккаб жадвалларли PDF’ларда матн ва форматлаш тўлиқ сақланмаслиги мумкин (Beta).",
             "Примечание: в отсканированных PDF и документах со сложными таблицами текст и форматирование могут сохраниться не полностью (Beta).",
             "Note: scanned PDFs or complex tables may not preserve text and formatting completely (Beta).",
@@ -3919,7 +3919,7 @@
         ],
         'gate.title': [
             "Kodni kiriting",
-            "Kodnı kiritiñ",
+            "Kodni kiriting",
             "Кодни киритинг",
             "Введите код",
             "Enter code",
@@ -3935,7 +3935,7 @@
         ],
         'gate.desc': [
             "PDF tahrirlash natijasini yuklab olish uchun @yerlikoglon_bot orqali kanalga obuna bo‘ling va 7 kunlik bepul kod oling.",
-            "PDF tahrirleme natijasını yüklenip alış üşün @yerlikoglon_bot arqalı kanalğa obuna bolıñ ve 7 künlik bepul kod alıñ.",
+            "PDF tahrirlaş natijasini yuklab oliş uçun @yerlikoglon_bot orqali kanalga obuna böling va 7 kunlik bepul kod oling.",
             "PDF таҳрирлаш натижасини юклаб олиш учун @yerlikoglon_bot орқали каналга обуна бўлинг ва 7 кунлик бепул код олинг.",
             "Чтобы скачать результат редактирования PDF, подпишитесь на канал через @yerlikoglon_bot и получите бесплатный 7-дневный код.",
             "To download the edited PDF, subscribe to the channel via @yerlikoglon_bot and get a free 7-day code.",
@@ -3951,7 +3951,7 @@
         ],
         'gate.openBot': [
             "Botga o‘tish",
-            "Botqa ötiş",
+            "Botga ötiş",
             "Ботга ўтиш",
             "Открыть бота",
             "Open bot",
@@ -3984,7 +3984,7 @@
         ],
         'gate.verify': [
             "Tasdiqlash",
-            "Tastıqlau",
+            "Tasdiqlaş",
             "Тасдиқлаш",
             "Подтвердить",
             "Verify",
@@ -4000,7 +4000,7 @@
         ],
         'gate.checking': [
             "Tekshirilmoqda…",
-            "Tekşirilmekte…",
+            "Tekşirilmoqda…",
             "Текширилмоқда…",
             "Проверка…",
             "Checking…",
@@ -4016,7 +4016,7 @@
         ],
         'gate.invalid': [
             "Kod noto‘g‘ri yoki topilmadi.",
-            "Kod noturı yaki tapılmadı.",
+            "Kod notöğri yoki topilmadi.",
             "Код нотўғри ёки топилмади.",
             "Код неверный или не найден.",
             "The code is invalid or was not found.",
@@ -4032,7 +4032,7 @@
         ],
         'gate.expired': [
             "Kod muddati tugagan. Bot orqali yangi kod oling.",
-            "Kodnıñ müddeti bitken. Bot arqalı yaña kod alıñ.",
+            "Kod muddati tugagan. Bot orqali yangi kod oling.",
             "Код муддати тугаган. Бот орқали янги код олинг.",
             "Срок действия кода истёк. Получите новый код в боте.",
             "This code has expired. Get a new code from the bot.",
@@ -4048,7 +4048,7 @@
         ],
         'gate.left': [
             "Siz kanal obunasidan chiqib ketgansiz. Kod bekor qilindi — qayta obuna bo‘lib, yangi kod oling.",
-            "Siz kanal obunasınan şıqıp ketkensiiz. Kod biqar qılındı — qayta obuna bolıp, yaña kod alıñ.",
+            "Siz kanal obunasidan çiqib ketgansiz. Kod bekor qilindi — qayta obuna bölib, yangi kod oling.",
             "Сиз канал обунасидан чиқиб кетгансиз. Код бекор қилинди — қайта обуна бўлиб, янги код олинг.",
             "Вы отписались от канала. Код отменён — подпишитесь снова и получите новый код.",
             "You left the channel. The code was revoked — subscribe again and get a new code.",
@@ -4064,7 +4064,7 @@
         ],
         'gate.notMember': [
             "Kanal obunasi tasdiqlanmadi. Avval obuna bo‘ling.",
-            "Kanal obunası tastıqlanmadı. Avval obuna bolıñ.",
+            "Kanal obunasi tasdiqlanmadi. Avval obuna böling.",
             "Канал обунаси тасдиқланмади. Аввал обуна бўлинг.",
             "Подписка на канал не подтверждена. Сначала подпишитесь.",
             "Channel subscription is not confirmed. Please subscribe first.",
@@ -4080,7 +4080,7 @@
         ],
         'gate.error': [
             "Tekshirishda xatolik. Internetni tekshirib, qayta urinib ko‘ring.",
-            "Tekşirişte qatelik. Internetti tekşirip, qayta urınıp köriñ.",
+            "Tekşirişda xatolik. Internetni tekşirib, qayta urinib köring.",
             "Текширишда хатолик. Интернетни текшириб, қайта уриниб кўринг.",
             "Ошибка проверки. Проверьте интернет и попробуйте снова.",
             "Verification failed. Check your connection and try again.",
@@ -4096,7 +4096,7 @@
         ],
         'gate.ok': [
             "Kod tasdiqlandi. Yuklab olish boshlandi.",
-            "Kod tastıqlandı. Yüklenip alış başlandı.",
+            "Kod tasdiqlandi. Yuklab oliş boşlandi.",
             "Код тасдиқланди. Юклаб олиш бошланди.",
             "Код подтверждён. Загрузка началась.",
             "Code verified. Download started.",
@@ -4112,7 +4112,7 @@
         ],
         'gate.note': [
             "Kod 7 kun amal qiladi. Faqat PDF tahrirlash yuklab olish uchun talab qilinadi; boshqa vositalar bepul.",
-            "Kod 7 kün amal qıladı. Faqat PDF tahrirleme yüklenip alış üşün talap qılınadı; başqa vasitalar bepul.",
+            "Kod 7 kun amal qiladi. Faqat PDF tahrirlaş yuklab oliş uçun talab qilinadi; boşqa vositalar bepul.",
             "Код 7 кун амал қилади. Фақат PDF таҳрирлаш юклаб олиш учун талаб қилинади; бошқа воситалар бепул.",
             "Код действует 7 дней. Он нужен только для скачивания отредактированного PDF; остальные инструменты бесплатны.",
             "The code is valid for 7 days. It is required only for downloading edited PDFs; other tools remain free.",
@@ -4129,7 +4129,7 @@
         'pro.badge': ["PRO", "PRO", "PRO", "PRO", "PRO", "PRO", "PRO", "PRO", "PRO", "PRO", "PRO", "PRO", "PRO", "PRO"],
         'pro.tooltip': [
             "PRO · Obuna kodi bilan ochiladi",
-            "PRO · Obuna kodımen açıladı",
+            "PRO · Obuna kodi bilan oçiladi",
             "PRO · Обуна коди билан очилади",
             "PRO · Открывается по коду подписки",
             "PRO · Unlock with a subscription code",
@@ -4145,7 +4145,7 @@
         ],
         'pro.limitReached': [
             "Limit tugadi: bu kod bilan {limit} ta hujjat ishlatildi. Yangi kod olish uchun botga o'ting.",
-            "Limit tugadi: bu kod bilan {limit} ta hujjat ishlatildi. Yangi kod oliş uçun botga öting.",
+            "Limit tugadi: bu kod bilan {limit} ta hujjat işlatildi. Yangi kod oliş uçun botga öting.",
             "Лимит тугади: бу код билан {limit} та ҳужжат ишлатилди. Янги код олиш учун ботга ўтинг.",
             "Лимит исчерпан: по этому коду использовано {limit} документов. Получите новый код в боте.",
             "Limit reached: this code has used {limit} documents. Get a new code in the bot.",
@@ -4177,7 +4177,7 @@
         ],
         'pro.download': [
             "PRO kod bilan yuklab olish",
-            "PRO kodımen yüklenip alış",
+            "PRO kod bilan yuklab oliş",
             "PRO код билан юклаб олиш",
             "Скачать с PRO-кодом",
             "Download with PRO code",
