@@ -187,7 +187,7 @@
             "Латын → Жаңы",
             "Лотинӣ → Нав",
             "Latyn → Täze",
-            "老拉丁字母 → 新字母",
+            "现行拉丁字母 → 新字母",
             "ラテン → 新文字",
             "라틴 → 새 문자"
         ],
@@ -219,26 +219,90 @@
             "Жаңы → Латын",
             "Нав → Лотинӣ",
             "Täze → Latyn",
-            "新字母 → 老拉丁字母",
+            "新字母 → 现行拉丁字母",
             "新文字 → ラテン",
             "새 문자 → 라틴"
         ],
+        'mode.eski': [
+            "Kirill → Amaldagi lotin",
+            "Kirill → Amaldagi lotin",
+            "Кирилл → Амалдаги лотин",
+            "Кириллица → Действующая латиница",
+            "Cyrillic → Current Latin",
+            "Kirill → Házirgi latın",
+            "Kiril → Mevcut Latin",
+            "Кирилл → Қолданыстағы латын",
+            "Кирилл → Учурдагы латын",
+            "Кирилл → Лотиниҳои амалкунанда",
+            "Kiril → Häzirki latyn",
+            "西里尔字母 → 现行拉丁字母",
+            "キリル → 現行ラテン文字",
+            "키릴 → 현행 라틴 문자"
+        ],
+        'mode.eski.prev': [
+            "Kirill → Avvalgi lotin",
+            "Kirill → Avvalgi lotin",
+            "Кирилл → Аввалги лотин",
+            "Кириллица → Прежняя латиница",
+            "Cyrillic → Previous Latin",
+            "Kirill → Burınǵı latın",
+            "Kiril → Önceki Latin",
+            "Кирилл → Алдыңғы латын",
+            "Кирилл → Мурунку латын",
+            "Кирилл → Лотиниҳои пешин",
+            "Kiril → Öňki latyn",
+            "西里尔字母 → 先前拉丁字母",
+            "キリル → 従来のラテン文字",
+            "키릴 → 이전 라틴 문자"
+        ],
+        'mode.kirillga': [
+            "Lotin → Kirill",
+            "Lotin → Kirill",
+            "Лотин → Кирилл",
+            "Латиница → Кириллица",
+            "Latin → Cyrillic",
+            "Latın → Kirill",
+            "Latin → Kiril",
+            "Латын → Кирилл",
+            "Латын → Кирилл",
+            "Лотинӣ → Кирилл",
+            "Latyn → Kiril",
+            "拉丁字母 → 西里尔字母",
+            "ラテン文字 → キリル",
+            "라틴 문자 → 키릴"
+        ],
         'dir.auto': ["Avto", "Avto", "Авто", "Авто", "Auto", "Avto", "Otomatik", "Авто", "Авто", "Авто", "Awto", "自动", "自動", "자동"],
         'dir.eski': [
-            "Eski lotin",
-            "Eski lotin",
-            "Эски лотин",
-            "Старая латиница",
-            "Old Latin",
-            "Eski latın",
-            "Eski Latin",
-            "Ескі латын",
-            "Эски латын",
-            "Лотинии кӯҳна",
-            "Köne latyn",
-            "老拉丁字母",
-            "旧ラテン文字",
-            "구 라틴 문자"
+            "Amaldagi lotin",
+            "Amaldagi lotin",
+            "Амалдаги лотин",
+            "Действующая латиница",
+            "Current Latin",
+            "Házirgi latın",
+            "Mevcut Latin",
+            "Қолданыстағы латын",
+            "Учурдагы латын",
+            "Лотиниҳои амалкунанда",
+            "Häzirki latyn",
+            "现行拉丁字母",
+            "現行ラテン文字",
+            "현행 라틴 문자"
+        ],
+        'dir.eski.prev': [
+            "Avvalgi lotin",
+            "Avvalgi lotin",
+            "Аввалги лотин",
+            "Прежняя латиница",
+            "Previous Latin",
+            "Burınǵı latın",
+            "Önceki Latin",
+            "Алдыңғы латын",
+            "Мурунку латын",
+            "Лотиниҳои пешин",
+            "Öňki latyn",
+            "先前拉丁字母",
+            "従来のラテン文字",
+            "이전 라틴 문자"
         ],
         'dir.kirill': [
             "Kirill",
@@ -678,19 +742,35 @@
         ],
         /* --- rules view --------------------------------------------------- */
         'rules.h1': [
-            "Eski yozuv",
-            "Eski yozuv",
-            "Эски ёзув",
-            "Старый алфавит",
-            "Old script",
-            "Eski jazıw",
-            "Eski yazı",
-            "Ескі жазу",
-            "Эски жазуу",
-            "Навишти кӯҳна",
-            "Köne ýazuw",
-            "旧文字",
-            "旧表記",
+            "Amaldagi yozuv",
+            "Amaldagi yozuv",
+            "Амалдаги ёзув",
+            "Действующая письменность",
+            "Current script",
+            "Házirgi jazıw",
+            "Mevcut yazı",
+            "Қолданыстағы жазу",
+            "Учурдагы жазуу",
+            "Навишти амалкунанда",
+            "Häzirki ýazuw",
+            "现行文字",
+            "現行表記",
+            "현행 표기"
+        ],
+        'rules.h1.prev': [
+            "Avvalgi yozuv",
+            "Avvalgi yozuv",
+            "Аввалги ёзув",
+            "Прежний алфавит",
+            "Previous script",
+            "Burınǵı jazıw",
+            "Önceki yazı",
+            "Алдыңғы жазу",
+            "Мурунку жазуу",
+            "Навишти пешин",
+            "Öňki ýazuw",
+            "先前文字",
+            "従来の表記",
             "이전 표기"
         ],
         'rules.h2': [
@@ -1158,20 +1238,52 @@
             "키릴 문자"
         ],
         'alpha.eski': [
-            "Eski lotin alifbosi",
-            "Eski lotin alifbosi",
-            "Эски лотин алифбоси",
-            "Старая латиница",
-            "Old Latin alphabet",
-            "Eski latın álipbesi",
-            "Eski Latin alfabesi",
-            "Ескі латын әліпбиі",
-            "Эски латын алфавити",
-            "Алифбои лотинии кӯҳна",
-            "Köne latyn elipbiýesi",
-            "老拉丁字母",
-            "旧ラテン文字",
-            "구 라틴 문자"
+            "Amaldagi lotin alifbosi",
+            "Amaldagi lotin alifbosi",
+            "Амалдаги лотин алифбоси",
+            "Действующий латинский алфавит",
+            "Current Latin alphabet",
+            "Házirgi latın álipbesi",
+            "Mevcut Latin alfabesi",
+            "Қолданыстағы латын әліпбиі",
+            "Учурдагы латын алфавити",
+            "Алифбои лотинии амалкунанда",
+            "Häzirki latyn elipbiýesi",
+            "现行拉丁字母表",
+            "現行ラテン文字のアルファベット",
+            "현행 라틴 문자"
+        ],
+        'alpha.eski.prev': [
+            "Avvalgi lotin alifbosi",
+            "Avvalgi lotin alifbosi",
+            "Аввалги лотин алифбоси",
+            "Прежний латинский алфавит",
+            "Previous Latin alphabet",
+            "Burınǵı latın álipbesi",
+            "Önceki Latin alfabesi",
+            "Алдыңғы латын әліпбиі",
+            "Мурунку латын алфавити",
+            "Алифбои лотинии пешин",
+            "Öňki latyn elipbiýesi",
+            "先前拉丁字母表",
+            "従来のラテン文字のアルファベット",
+            "이전 라틴 문자"
+        ],
+        'alpha.note': [
+            "Yangi o'zbek alifbosi (Ö, Ğ, Ş, Ç) 2027-yil 22-apreldan kuchga kiradi.",
+            "Yangi özbek alifbosi (Ö, Ğ, Ş, Ç) 2027-yil 22-apreldan kuchga kiradi.",
+            "Янги ўзбек алифбоси (Ö, Ğ, Ş, Ç) 2027-йил 22-апрелдан кучга киради.",
+            "Новый узбекский алфавит (Ö, Ğ, Ş, Ç) вступает в силу 22 апреля 2027 года.",
+            "The new Uzbek alphabet (Ö, Ğ, Ş, Ç) takes effect on 22 April 2027.",
+            "Jańa ózbek álipbesi (Ö, Ğ, Ş, Ç) 2027-jıl 22-aprelden kúshke kiredi.",
+            "Yeni Özbek alfabesi (Ö, Ğ, Ş, Ç) 22 Nisan 2027'de yürürlüğe girer.",
+            "Жаңа өзбек әліпбиі (Ö, Ğ, Ş, Ç) 2027 жылғы 22 сәуірде күшіне енеді.",
+            "Жаңы өзбек алфавити (Ö, Ğ, Ş, Ç) 2027-жылдын 22-апрелинде күчүнө кирет.",
+            "Алифбои нави ӯзбекӣ (Ö, Ğ, Ş, Ç) аз 22 апрели соли 2027 мавриди амал қарор мегирад.",
+            "Täze özbek elipbiýesi (Ö, Ğ, Ş, Ç) 2027-nji ýylyň 22-nji aprelinden güýje girýär.",
+            "新乌兹别克字母（Ö、Ğ、Ş、Ç）自2027年4月22日起生效。",
+            "新しいウズベク文字（Ö, Ğ, Ş, Ç）は2027年4月22日から施行されます。",
+            "새 우즈베크 문자(Ö, Ğ, Ş, Ç)는 2027년 4월 22일부터 시행됩니다."
         ],
         'alpha.yangi': [
             "Yangi o'zbek alifbosi",
@@ -1206,20 +1318,36 @@
             "키릴 문자로"
         ],
         'alphaOption.eski': [
-            "Eski lotin alifbosiga",
-            "Eski lotin alifbosiga",
-            "Эски лотин алифбосига",
-            "В старую латиницу",
-            "To old Latin",
-            "Eski latın álipbesine",
-            "Eski Latin alfabesi",
-            "Ескі латын әліпбиіне",
-            "Эски латын алфавитине",
-            "Ба алифбои лотинии кӯҳна",
-            "Köne latyn elipbiýesi",
-            "转为老拉丁字母",
-            "旧ラテン文字へ",
-            "구 라틴 문자로"
+            "Amaldagi lotin alifbosiga",
+            "Amaldagi lotin alifbosiga",
+            "Амалдаги лотин алифбосига",
+            "В действующую латиницу",
+            "To current Latin",
+            "Házirgi latın álipbesine",
+            "Mevcut Latin alfabesine",
+            "Қолданыстағы латын әліпбиіне",
+            "Учурдагы латын алфавитине",
+            "Ба алифбои лотинии амалкунанда",
+            "Häzirki latyn elipbiýesine",
+            "转为现行拉丁字母",
+            "現行ラテン文字へ",
+            "현행 라틴 문자로"
+        ],
+        'alphaOption.eski.prev': [
+            "Avvalgi lotin alifbosiga",
+            "Avvalgi lotin alifbosiga",
+            "Аввалги лотин алифбосига",
+            "В прежнюю латиницу",
+            "To previous Latin",
+            "Burınǵı latın álipbesine",
+            "Önceki Latin alfabesine",
+            "Алдыңғы латын әліпбиіне",
+            "Мурунку латын алфавитине",
+            "Ба алифбои лотинии пешин",
+            "Öňki latyn elipbiýesine",
+            "转为先前拉丁字母",
+            "従来のラテン文字へ",
+            "이전 라틴 문자로"
         ],
         'alphaOption.yangi': [
             "Yangi o'zbek alifbosiga",
@@ -1288,20 +1416,36 @@
             "새 알파벳"
         ],
         'out.eski': [
-            "eski lotin",
-            "eski lotin",
-            "эски лотин",
-            "старая латиница",
-            "old Latin",
-            "eski latın",
-            "eski Latin",
-            "ескі латын",
-            "эски латын",
-            "лотинии кӯҳна",
-            "köne latyn",
-            "老拉丁字母",
-            "旧ラテン文字",
-            "구 라틴 문자"
+            "amaldagi lotin",
+            "amaldagi lotin",
+            "амалдаги лотин",
+            "действующая латиница",
+            "current Latin",
+            "házirgi latın",
+            "mevcut Latin",
+            "қолданыстағы латын",
+            "учурдагы латын",
+            "лотиниҳои амалкунанда",
+            "häzirki latyn",
+            "现行拉丁字母",
+            "現行ラテン文字",
+            "현행 라틴 문자"
+        ],
+        'out.eski.prev': [
+            "avvalgi lotin",
+            "avvalgi lotin",
+            "аввалги лотин",
+            "прежняя латиница",
+            "previous Latin",
+            "burınǵı latın",
+            "önceki Latin",
+            "алдыңғы латын",
+            "мурунку латын",
+            "лотиниҳои пешин",
+            "öňki latyn",
+            "先前拉丁字母",
+            "従来のラテン文字",
+            "이전 라틴 문자"
         ],
         'out.kirill': [
             "kirill",
@@ -4047,6 +4191,22 @@
             "PRO コードでダウンロード",
             "PRO 코드로 다운로드"
         ],
+        'dx.bad': [
+            "Faqat .docx fayl qabul qilinadi",
+            "Faqat .docx fayl qabul qilinadi",
+            "Фақат .docx файл қабул қилинади",
+            "Принимаются только файлы .docx",
+            "Only .docx files are accepted",
+            "Tek .docx fayl qabıl etiledi",
+            "Yalnızca .docx dosyaları kabul edilir",
+            "Тек .docx файлдары қабылданады",
+            "Жок .docx файлдары кабыл алынат",
+            "Танҳо файлҳои .docx қабул мешаванд",
+            "Diňe .docx faýllary kabul edilýär",
+            "仅接受 .docx 文件",
+            ".docx ファイルのみ対応しています",
+            ".docx 파일만 허용됩니다"
+        ],
     };
 
     /* satrlardan til bo'yicha lug'atlar yasash */
@@ -4063,9 +4223,45 @@
         try { window.localStorage.setItem(KEY, code); } catch (e) { /* private mode */ }
     }
 
-    var current = CODES.indexOf(read()) !== -1 ? read() : 'uz';
+    /* 2027-yil 22-aprel, Toshkent vaqti bilan 00:00. */
+    var SWITCH_AT = Date.UTC(2027, 3, 21, 19, 0, 0);
+    var PREV_KEYS = {
+        'dir.eski': 'dir.eski.prev',
+        'alpha.eski': 'alpha.eski.prev',
+        'alphaOption.eski': 'alphaOption.eski.prev',
+        'out.eski': 'out.eski.prev',
+        'rules.h1': 'rules.h1.prev',
+        'mode.eski': 'mode.eski.prev'
+    };
+
+    function isPreviousLatin(now) {
+        var ms = now === undefined ? Date.now() : (now instanceof Date ? now.getTime() : Number(now));
+        return ms >= SWITCH_AT;
+    }
+
+    var docDefault = document.documentElement && typeof document.documentElement.getAttribute === 'function'
+        ? document.documentElement.getAttribute('data-default-lang')
+        : null;
+    var LANG_ALIAS = { 'uz-latn': 'uz', 'uz-cyrl': 'uz-kirill' };
+    var urlLang = null;
+    try {
+        var qLang = window.location && window.location.search
+            ? new URLSearchParams(window.location.search).get('lang')
+            : null;
+        if (qLang && LANG_ALIAS[qLang]) qLang = LANG_ALIAS[qLang];
+        if (CODES.indexOf(qLang) !== -1) urlLang = qLang;
+    } catch (e) { /* eski brauzer yoki noto'g'ri URL */ }
+    var stored = read();
+    var current = CODES.indexOf(urlLang) !== -1
+        ? urlLang
+        : (CODES.indexOf(stored) !== -1
+            ? stored
+            : (CODES.indexOf(docDefault) !== -1 ? docDefault : 'uz'));
 
     function t(key, vars) {
+        if (Object.prototype.hasOwnProperty.call(PREV_KEYS, key) && isPreviousLatin()) {
+            key = PREV_KEYS[key];
+        }
         var own = DICT[current] && Object.prototype.hasOwnProperty.call(DICT[current], key)
             ? DICT[current][key]
             : (Object.prototype.hasOwnProperty.call(DICT.uz, key) ? DICT.uz[key] : key);
@@ -4084,9 +4280,11 @@
 
     function apply() {
         var meta = META[current];
-        document.documentElement.lang = meta.lang;
         var pg = document.body && document.body.getAttribute('data-page');
-        document.title = t(pg === 'pdf' ? 'meta.pdf.title' : 'meta.title');
+        if (pg !== 'landing') {
+            document.documentElement.lang = meta.lang;
+            document.title = t(pg === 'pdf' ? 'meta.pdf.title' : 'meta.title');
+        }
 
         each('[data-i18n]', function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
         each('[data-i18n-html]', function (el) { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
@@ -4099,9 +4297,11 @@
         each('[data-i18n-title]', function (el) {
             el.setAttribute('title', t(el.getAttribute('data-i18n-title')));
         });
-        each('[data-i18n-content]', function (el) {
-            el.setAttribute('content', t(el.getAttribute('data-i18n-content')));
-        });
+        if (pg !== 'landing') {
+            each('[data-i18n-content]', function (el) {
+                el.setAttribute('content', t(el.getAttribute('data-i18n-content')));
+            });
+        }
 
         var trigger = document.getElementById('langBtn');
         if (trigger) {
@@ -4147,7 +4347,8 @@
         t: t,
         set: set,
         apply: apply,
-        meta: META
+        meta: META,
+        isPreviousLatin: isPreviousLatin
     };
 
     if (document.readyState === 'loading') {

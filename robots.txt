@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Allow: /pdf
+Allow: /yangi-alifbo
+Allow: /kirill-lotin
+Allow: /docx-ogirish
 
 Sitemap: https://yerlikoglon.uz/sitemap.xml
