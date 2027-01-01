@@ -112,6 +112,7 @@
             });
             var data = await res.json().catch(function(){ return {}; });
             if (data && data.valid) {
+                if (data.unlimited === true) return { ok: true, unlimited: true, limit: null, remaining: null };
                 var limit = (typeof data.limit === 'number' && data.limit > 0) ? data.limit : PRO_DOC_LIMIT;
                 var remaining = typeof data.remaining === 'number' ? data.remaining : 0;
                 if (remaining < needed) return { ok: false, reason: 'quota_exceeded', limit: limit, remaining: remaining };
@@ -182,18 +183,22 @@
                 });
                 var data = await res.json().catch(function(){ return {}; });
                 if (data && data.valid) {
-                    var limit = (typeof data.limit === 'number' && data.limit > 0) ? data.limit : PRO_DOC_LIMIT;
-                    var remaining = typeof data.remaining === 'number' ? data.remaining : 0;
-                    if (remaining <= 0) {
-                        clearCode();
-                        refreshDownloadBtn();
-                        msg.textContent = t('pro.limitReached', { limit: limit });
-                        msg.style.color = 'var(--danger)';
-                        return;
+                    if (data.unlimited !== true) {
+                        var limit = (typeof data.limit === 'number' && data.limit > 0) ? data.limit : PRO_DOC_LIMIT;
+                        var remaining = typeof data.remaining === 'number' ? data.remaining : 0;
+                        if (remaining <= 0) {
+                            clearCode();
+                            refreshDownloadBtn();
+                            msg.textContent = t('pro.limitReached', { limit: limit });
+                            msg.style.color = 'var(--danger)';
+                            return;
+                        }
                     }
                     saveCode(code);
                     refreshDownloadBtn();
-                    msg.textContent = t('gate.ok') + ' ' + t('pro.remaining', { n: remaining, limit: limit });
+                    msg.textContent = data.unlimited === true
+                        ? t('gate.ok')
+                        : t('gate.ok') + ' ' + t('pro.remaining', { n: remaining, limit: limit });
                     msg.style.color = 'var(--ok)';
                     setTimeout(function(){ close(); if (onSuccess) onSuccess(); }, 250);
                     return;
@@ -234,7 +239,7 @@
             if (data && data.ok && data.valid) {
                 if (same) same.consumed = true;
                 download(blob, name);
-                if (typeof data.remaining === 'number') {
+                if (data.unlimited !== true && typeof data.remaining === 'number') {
                     toast(t('pro.remaining', { n: data.remaining, limit: data.limit || PRO_DOC_LIMIT }));
                 }
                 return;

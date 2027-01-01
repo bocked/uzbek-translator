@@ -29,6 +29,8 @@ function activeRecord(overrides) {
         expires_at: new Date(ts + 7 * 86400000).toISOString(),
         expires_at_ms: ts + 7 * 86400000,
         status: 'active',
+        doc_limit: 5,
+        doc_used: 0,
     }, overrides || {});
 }
 
@@ -48,14 +50,19 @@ function apiRequest(pathname, body, origin) {
     });
 }
 
-test('quota.mjs: limit 5, remaining va normalize', async function () {
+test('quota.mjs: yangi kod limit 5, eski kod (doc_limit yo\'q) limitisiz', async function () {
     const Q = await import(quotaUrl);
     assert.equal(Q.DOC_LIMIT, 5);
-    const rec = Q.normalizeRecord({ code: 'X' });
+    const rec = Q.normalizeRecord({ code: 'X', doc_limit: 5 });
     assert.equal(rec.doc_limit, 5);
     assert.equal(rec.doc_used, 0);
-    assert.deepEqual(Q.quotaInfo({}), { limit: 5, used: 0, remaining: 5 });
-    assert.deepEqual(Q.quotaInfo({ doc_limit: 5, doc_used: 7 }), { limit: 5, used: 7, remaining: 0 });
+    assert.deepEqual(Q.quotaInfo({ doc_limit: 5 }), { limit: 5, used: 0, remaining: 5, unlimited: false });
+    assert.deepEqual(Q.quotaInfo({ doc_limit: 5, doc_used: 7 }), { limit: 5, used: 7, remaining: 0, unlimited: false });
+    assert.deepEqual(Q.quotaInfo({}), { limit: null, used: 0, remaining: null, unlimited: true });
+    const legacy = Q.planConsume({}, 5);
+    assert.equal(legacy.ok, true);
+    assert.equal(legacy.unchanged, true);
+    assert.equal(legacy.unlimited, true);
 });
 
 test('quota.mjs: ZIP ichida faqat muvaffaqiyatli fayllar sanaladi', async function () {
@@ -203,7 +210,8 @@ test('Worker bot: 5 ta hujjat limiti tugagan kod o\'rniga yangi kod beradi', asy
         assert.ok(newCode && newCode !== 'YERK-OLD-CODE', 'yangi kod berilishi kerak');
         const newRec = JSON.parse(kv.map.get('code:' + newCode));
         assert.equal(newRec.status, 'active');
-        assert.equal(newRec.doc_used || 0, 0);
+        assert.equal(newRec.doc_limit, 5);
+        assert.equal(newRec.doc_used, 0);
         assert.equal(JSON.parse(kv.map.get('code:YERK-OLD-CODE')).doc_used, 5);
 
         assert.equal(sent.length, 1);
@@ -244,7 +252,119 @@ test('Worker: noto\'g\'ri kod, begona origin va obunadan chiqqan foydalanuvchi',
         assert.equal(data.ok, false);
         assert.equal(data.reason, 'left_channel');
         assert.equal(JSON.parse(kv.map.get('code:' + rec.code)).status, 'revoked');
-        assert.equal(JSON.parse(kv.map.get('code:' + rec.code)).doc_used, undefined);
+        assert.equal(JSON.parse(kv.map.get('code:' + rec.code)).doc_used, 0);
+    } finally {
+        globalThis.fetch = realFetch;
+    }
+});
+
+test('Worker: eski kod (doc_limit yo\'q) muddati tugaguncha limitisiz, KV o\'zgarmaydi', async function () {
+    const worker = await loadWorker();
+    const old = activeRecord({
+        code: 'YERK-LEG-ACY',
+        doc_limit: undefined,
+        doc_used: undefined,
+    });
+    delete old.doc_limit;
+    delete old.doc_used;
+    const before = JSON.stringify(old);
+    const kv = fakeKV({ 'code:YERK-LEG-ACY': before });
+    const env = { CODES_KV: kv };
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async function (url) {
+        if (String(url).includes('api.telegram.org')) {
+            return new Response(JSON.stringify({ ok: true, result: { status: 'member' } }), {
+                status: 200, headers: { 'content-type': 'application/json' },
+            });
+        }
+        throw new Error('Kutilmagan tashqi so\'rov: ' + url);
+    };
+    try {
+        let res = await worker.fetch(apiRequest('/api/verify-code', { code: old.code }), env);
+        let data = await res.json();
+        assert.equal(data.valid, true);
+        assert.equal(data.unlimited, true);
+        assert.equal(data.limit, null);
+        assert.equal(data.remaining, null);
+
+        for (let i = 0; i < 10; i++) {
+            res = await worker.fetch(apiRequest('/api/consume-documents', { code: old.code, count: 1 }), env);
+            data = await res.json();
+            assert.equal(data.ok, true);
+            assert.equal(data.unlimited, true);
+        }
+        assert.equal(kv.map.get('code:' + old.code), before, 'eski KV yozuvi o\'zgarmasligi kerak');
+    } finally {
+        globalThis.fetch = realFetch;
+    }
+});
+
+test('Worker: muddati o\'tgan eski kod rad etiladi', async function () {
+    const worker = await loadWorker();
+    const old = activeRecord({ code: 'YERK-LEG-EXP', expires_at_ms: Date.now() - 1000 });
+    delete old.doc_limit;
+    delete old.doc_used;
+    const kv = fakeKV({ 'code:YERK-LEG-EXP': JSON.stringify(old) });
+    const env = { CODES_KV: kv };
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async function (url) {
+        if (String(url).includes('api.telegram.org')) {
+            return new Response(JSON.stringify({ ok: true, result: { status: 'member' } }), {
+                status: 200, headers: { 'content-type': 'application/json' },
+            });
+        }
+        throw new Error('Kutilmagan tashqi so\'rov: ' + url);
+    };
+    try {
+        const res = await worker.fetch(apiRequest('/api/verify-code', { code: old.code }), env);
+        const data = await res.json();
+        assert.equal(data.valid, false);
+        assert.equal(data.reason, 'expired');
+        assert.equal(JSON.parse(kv.map.get('code:' + old.code)).status, 'revoked');
+    } finally {
+        globalThis.fetch = realFetch;
+    }
+});
+
+test('Worker bot: eski limitisiz kod saqlanadi, yangi kod yaratilmaydi', async function () {
+    const worker = await loadWorker();
+    const old = activeRecord({ code: 'YERK-LEG-BOT' });
+    delete old.doc_limit;
+    delete old.doc_used;
+    const before = JSON.stringify(old);
+    const kv = fakeKV({ 'code:YERK-LEG-BOT': before, 'user:42': 'YERK-LEG-BOT' });
+    const env = { CODES_KV: kv, BOT_TOKEN: 'test-token', CHANNEL_ID: '@test_channel' };
+    const sent = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async function (url, opts) {
+        const s = String(url);
+        if (s.includes('api.telegram.org') && s.includes('/getChatMember')) {
+            return new Response(JSON.stringify({ ok: true, result: { status: 'member' } }), {
+                status: 200, headers: { 'content-type': 'application/json' },
+            });
+        }
+        if (s.includes('api.telegram.org') && s.includes('/sendMessage')) {
+            sent.push(JSON.parse(opts.body));
+            return new Response(JSON.stringify({ ok: true, result: {} }), {
+                status: 200, headers: { 'content-type': 'application/json' },
+            });
+        }
+        throw new Error('Kutilmagan tashqi so\'rov: ' + url);
+    };
+    try {
+        const res = await worker.fetch(new Request('https://edit-api.yerlikoglon.uz/webhook', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                message: { chat: { id: 42 }, from: { id: 42, first_name: 'Test', is_bot: false }, text: '/code' },
+            }),
+        }), env);
+        assert.equal(res.status, 200);
+        assert.equal(kv.map.get('user:42'), 'YERK-LEG-BOT');
+        assert.equal(kv.map.get('code:YERK-LEG-BOT'), before);
+        assert.equal(sent.length, 1);
+        assert.match(sent[0].text, /YERK-LEG-BOT/);
+        assert.doesNotMatch(sent[0].text, /Qolgan hujjat limiti/);
     } finally {
         globalThis.fetch = realFetch;
     }

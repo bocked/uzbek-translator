@@ -88,8 +88,9 @@ async function getOrCreateCodeForUser(env, userId) {
         return { revoked: true, reason: 'left_channel' };
       }
       if (!isMember(st)) return { record: rec, memberStatus: st };
-      // 5 ta hujjat limiti tugagan kod qaytarilmaydi: yangi kod beriladi.
-      if (quotaInfo(rec).remaining > 0) return { record: rec };
+      // Eski (limitisiz) kodlar muddati tugaguncha ishlaydi; yangi kodlarda 5 ta limit.
+      const q = quotaInfo(rec);
+      if (q.unlimited || q.remaining > 0) return { record: rec };
     }
   }
   let code = randCode();
@@ -106,6 +107,8 @@ async function getOrCreateCodeForUser(env, userId) {
     expires_at: new Date(plusDays(ts, CODE_TTL_DAYS)).toISOString(),
     expires_at_ms: plusDays(ts, CODE_TTL_DAYS),
     status: 'active',
+    doc_limit: DOC_LIMIT,
+    doc_used: 0,
   };
   await putCodeRecord(env, rec);
   return { record: rec, created: true };
@@ -193,15 +196,15 @@ async function handleCheckSub(env, chatId, userId, callbackQueryId) {
   const rec = out.record;
   const expStr = new Date(rec.expires_at_ms).toISOString().slice(0, 10);
   const q = quotaInfo(rec);
+  const quotaLine = q.unlimited ? '' : `\n📄 Qolgan hujjat limiti: ${q.remaining} / ${q.limit} ta`;
+  const limitHint = q.unlimited ? '' : '\nHar bir kod bilan 5 tagacha hujjat tahrirlanadi. Limit tugasa, shu tugma orqali yangi kod oling.';
   const text =
 `${out.created ? '✅ Obuna tasdiqlandi!' : '✅ Sizning faol kodingiz:'}
 
 🔑 Kod: <code>${rec.code}</code>
-⏳ Amal qiladi: ${expStr} gacha (7 kun)
-📄 Qolgan hujjat limiti: ${q.remaining} / ${q.limit} ta
+⏳ Amal qiladi: ${expStr} gacha (7 kun)${quotaLine}
 
-Bu kodni yerlikoglon.uz/pdf sahifasidagi «Tahrirlash / muhr» bo‘limida yuklab olishda kiriting.
-Har bir kod bilan 5 tagacha hujjat tahrirlanadi. Limit tugasa, shu tugma orqali yangi kod oling.
+Bu kodni yerlikoglon.uz/pdf sahifasidagi «Tahrirlash / muhr» bo‘limida yuklab olishda kiriting.${limitHint}
 Eslatma: kanaldan chiqib ketsangiz, kod bekor qilinadi.`;
   if (callbackQueryId) await tg(env, 'answerCallbackQuery', { callback_query_id: callbackQueryId, text: 'Kod tayyor!' });
   await tg(env, 'sendMessage', { chat_id: chatId, text, parse_mode: 'HTML' });
@@ -423,6 +426,7 @@ async function handleVerifyCode(env, request) {
     valid: true,
     expires_at: check.rec.expires_at,
     code: check.rec.code,
+    unlimited: q.unlimited,
     limit: q.limit,
     used: q.used,
     remaining: q.remaining,
@@ -456,15 +460,18 @@ async function handleConsumeDocuments(env, request) {
       remaining: plan.remaining,
     });
   }
-  await putCodeRecord(env, plan.record);
-  return json({
+  // Eski kodning KV yozuvi o'zgarmaydi: faqat yangi kodlarda doc_used saqlanadi.
+  if (!plan.unlimited) await putCodeRecord(env, plan.record);
+  const out = {
     ok: true,
     valid: true,
-    code: plan.record.code,
+    unlimited: plan.unlimited,
     limit: plan.limit,
     used: plan.used,
     remaining: plan.remaining,
-  });
+  };
+  if (!plan.unlimited) out.code = plan.record.code;
+  return json(out);
 }
 
 export default {

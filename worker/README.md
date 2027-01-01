@@ -19,6 +19,8 @@ Boshqa barcha PDF vositalari bepul qoladi.
     (har safar a’zolik qayta tekshiriladi). Limit tugagan bo‘lsa, yangi kod beriladi.
   - Kanalni tark etgan (`left` / `kicked`) foydalanuvchi aniqlansa kod darhol `revoked` qilinadi
     (`chat_member` update + eksport oldi jonli tekshiruv).
+- Deploy'dan oldingi (`doc_limit` yo'q) kodlar muddati tugaguncha hujjat limitisiz ishlaydi;
+  KV yozuvlari o'zgartirilmaydi. 5 hujjat limiti faqat `doc_limit: 5` bilan yaratilgan yangi kodlarga qo'llanadi.
 - `POST /api/verify-code` (`{"code":"YERK-XXXX-XXXX"}`) — sayt boshlashdan oldin chaqiradi:
   - kodni KV dan topadi, 7 kunlik muddatini tekshiradi;
   - `getChatMember` bilan kod egasi hali kanalda ekanini **jonli** tekshiradi;
