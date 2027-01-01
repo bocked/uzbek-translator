@@ -2542,6 +2542,22 @@
             "ファイルはサーバーにアップロードされません — すべてブラウザ内で安全に処理されます",
             "파일이 서버에 업로드되지 않습니다 — 모든 작업이 브라우저에서 안전하게 수행됩니다"
         ],
+        'pdf.footer': [
+            "<b>PDF vositalari</b> · birlashtirish, bo‘lish, siqish va tahrirlash — bitta sahifada",
+            "<b>PDF vositalari</b> · birlaştiriş, böliş, siqiş va tahrirlaş — bitta sahifada",
+            "<b>PDF воситалари</b> · бирлаштириш, бўлиш, сиқиш ва таҳрирлаш — битта саҳифада",
+            "<b>PDF-инструменты</b> · объединение, разделение, сжатие и редактирование — на одной странице",
+            "<b>PDF tools</b> · merge, split, compress and edit — all on one page",
+            "<b>PDF quralları</b> · birlestiriw, bóliw, qısqartıw hám redaktorlaw — bir bette",
+            "<b>PDF araçları</b> · birleştirme, bölme, sıkıştırma ve düzenleme — tek sayfada",
+            "<b>PDF құралдары</b> · біріктіру, бөлу, сығу және өңдеу — бір бетте",
+            "<b>PDF куралдары</b> · бириктирүү, бөлүү, кысуу жана түзөтүү — бир бетте",
+            "<b>Абзорҳои PDF</b> · якҷоя кардан, ҷудо кардан, фишурдан ва таҳрир — дар як саҳифа",
+            "<b>PDF gurallary</b> · birleşdirmek, bölmek, gysmak we üýtgetmek — bir sahypada",
+            "<b>PDF 工具</b> · 合并、拆分、压缩与编辑 — 全部集中在一个页面",
+            "<b>PDF ツール</b> · 結合・分割・圧縮・編集を 1 つのページで",
+            "<b>PDF 도구</b> · 병합, 분할, 압축 및 편집 — 한 페이지에서"
+        ],
         'tool.merge': [
             "PDF birlashtirish",
             "PDF birlaştiriş",

@@ -302,7 +302,7 @@
         checkFile(file, ['.pdf']);
         var data = new Uint8Array(await file.arrayBuffer());
         try {
-            return await window.pdfjsLib.getDocument({ data: data }).promise;
+            return await window.pdfjsLib.getDocument({ data: data, isEvalSupported: false }).promise;
         } catch (e) {
             if (e && (e.name === 'PasswordException' || /password/i.test(e.message || ''))) {
                 throw new Error(t('pdf.err.password'));
