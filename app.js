@@ -478,8 +478,12 @@
         setMenu(menu, trigger, open);
     }
 
-    function closeAllMenus() {
-        Array.prototype.forEach.call(document.querySelectorAll('.dl-menu'), function (menu) {
+    function closeAllMenus(opts) {
+        var keepDd = opts && opts.keepDd;
+        if (!keepDd && window.Dropdown && typeof window.Dropdown.closeAll === 'function') {
+            window.Dropdown.closeAll();
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('.dl-menu:not(.dd-menu)'), function (menu) {
             if (menu.hidden) return;
             var triggers = menuTriggers(menu);
             var opener = menu._opener && triggers.indexOf(menu._opener) !== -1
@@ -1345,6 +1349,10 @@
         document.addEventListener('i18n:change', applyLanguage);
 
         document.addEventListener('click', function (e) {
+            if (e.target.closest('.dd-field')) {
+                closeAllMenus({ keepDd: true });
+                return;
+            }
             if (!e.target.closest('.dl-group, .lang, .settings')) closeAllMenus();
         });
         document.addEventListener('keydown', function (e) {
